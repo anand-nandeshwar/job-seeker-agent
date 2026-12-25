@@ -38,9 +38,9 @@
 <div class="grid">
 <section class="card"><h2>Adzuna</h2>
   <p class="sm" th:if="${jobSearch.fromEnvironment}">Set by the environment variables <b>ADZUNA_APP_ID</b> and <b>ADZUNA_APP_KEY</b>. Those are used, even if you save others here.</p>
-  <p class="sm" th:if="${jobSearch.savedEnding}">Saved. The key ends in <b th:text="${jobSearch.savedEnding}"></b>.</p>
   <label for="adzunaId">Application ID</label><input id="adzunaId" name="adzunaId" th:value="${jobSearch.id}" autocomplete="off" spellcheck="false" maxlength="64">
-  <label for="adzunaKey" th:text="${jobSearch.savedEnding} ? 'Replace the key with' : 'Application key'"></label><input id="adzunaKey" name="adzunaKey" type="password" autocomplete="off" spellcheck="false" maxlength="128">
+  <label for="adzunaKey">Application key</label><input id="adzunaKey" name="adzunaKey" type="password" class="saved" autocomplete="new-password" spellcheck="false" maxlength="128" th:placeholder="${jobSearch.savedEnding} ? '••••••••••••' + ${jobSearch.savedEnding} : (${jobSearch.fromEnvironment} ? '•••••••••••• (from the environment)' : '')">
+  <p class="hint" th:if="${jobSearch.savedEnding}">A key is saved. Only its last four characters are shown. Leave the box empty to keep it, or type a new one.</p>
   <p class="hint">Register at <a href="https://developer.adzuna.com/" target="_blank" rel="noopener noreferrer">developer.adzuna.com</a> to get both. The key is saved on this computer, unencrypted.</p>
   <label class="check" th:if="${jobSearch.savedEnding}"><input type="checkbox" name="remove" value="true">Remove the saved ID and key</label>
 </section>
@@ -62,8 +62,8 @@
 </section>
 <section class="card" th:each="k : ${ai.keys}"><h2 th:text="${k.provider.label} + ' key'"></h2>
   <p class="sm" th:if="${k.variable}">Set by the environment variable <b th:text="${k.variable}"></b>. That one is used, even if you save another here.</p>
-  <p class="sm" th:if="${k.savedEnding}">Saved. It ends in <b th:text="${k.savedEnding}"></b>.</p>
-  <label th:for="${k.field()}" th:text="${k.savedEnding} ? 'Replace it with' : 'API key'"></label><input th:id="${k.field()}" th:name="${k.field()}" type="password" autocomplete="off" spellcheck="false" maxlength="400">
+  <label th:for="${k.field()}">API key</label><input th:id="${k.field()}" th:name="${k.field()}" type="password" class="saved" autocomplete="new-password" spellcheck="false" maxlength="400" th:placeholder="${k.savedEnding} ? '••••••••••••' + ${k.savedEnding} : (${k.variable} ? '•••••••••••• (from the environment)' : '')">
+  <p class="hint" th:if="${k.savedEnding}">A key is saved. Only its last four characters are shown. Leave the box empty to keep it, or type a new one.</p>
   <p class="hint" th:if="${k.provider.name() == 'CLAUDE'}">Create one in the <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a>.</p>
   <p class="hint" th:if="${k.provider.name() == 'OPENAI'}">Create one on the <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI Platform</a>.</p>
   <label class="check" th:if="${k.savedEnding}"><input type="checkbox" th:name="${k.field()} + 'Remove'" value="true">Remove the saved key</label>

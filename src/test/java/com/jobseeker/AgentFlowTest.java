@@ -298,7 +298,7 @@ class AgentFlowTest {
         mvc.perform(post("/settings/ai").param("model", "CLAUDE:claude-opus-5-6").param("tokenLimit", "500,000").param("claudeKey", key).with(user("me")).with(csrf()))
                 .andExpect(redirectedUrl("/settings#ai")).andExpect(flash().attributeExists("aiMessage"));
         String page = mvc.perform(get("/settings").with(user("me"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(page).doesNotContain(key).contains("<b>abcd</b>").contains("500,000");
+        assertThat(page).doesNotContain(key).containsPattern("placeholder=\"[^\"]+abcd\"").contains("500,000");
         mvc.perform(post("/settings/ai").param("on", "true").with(user("me"))).andExpect(status().isForbidden());
     }
 

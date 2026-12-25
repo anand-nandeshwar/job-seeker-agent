@@ -129,3 +129,4 @@ summary{padding:14px 16px}details.card>div{padding:0 16px 18px}.mobile-only{disp
 .mobile-only{display:none}
 @media(prefers-reduced-motion:reduce){.busy::after{animation-duration:3s}}
 .adzuna{display:inline-flex;align-items:center;justify-content:center;min-width:116px;min-height:23px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-size:.8rem}
+input.saved::placeholder{color:inherit;opacity:1}
