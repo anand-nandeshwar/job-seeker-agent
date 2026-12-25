@@ -4,6 +4,8 @@ import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
+import com.anthropic.errors.BadRequestException;
+import com.anthropic.errors.NotFoundException;
 import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
@@ -16,7 +18,7 @@ import com.anthropic.models.beta.messages.BetaUserLocation;
 import com.anthropic.models.beta.messages.BetaWebSearchTool20260318;
 import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.jobseeker.common.Texts;
-import com.jobseeker.config.AgentProperties;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,8 +30,8 @@ class AnthropicAiClient extends MeteredAiClient {
 
     private volatile AnthropicClient client;
 
-    AnthropicAiClient(AgentProperties.Ai config) {
-        super(config, "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN");
+    AnthropicAiClient(AiSetup setup, Meter meter, Duration timeout) {
+        super(setup, meter, timeout);
     }
 
     @Override
@@ -110,6 +112,8 @@ class AnthropicAiClient extends MeteredAiClient {
             case UnauthorizedException x -> "rejected the credentials";
             case PermissionDeniedException x -> "rejected the credentials";
             case RateLimitException x -> "reports that the rate limit was reached";
+            case NotFoundException x -> "does not offer this model to your account";
+            case BadRequestException x when String.valueOf(x.getMessage()).contains("credit balance") -> "reports that your credit is used up";
             case AnthropicServiceException x -> "returned HTTP " + x.statusCode();
             case AnthropicException x -> "could not be reached or its answer could not be read";
             case IllegalStateException x -> "is not set up correctly";
@@ -123,7 +127,8 @@ class AnthropicAiClient extends MeteredAiClient {
         if (c == null) {
             synchronized (this) {
                 if (client == null) {
-                    var builder = AnthropicOkHttpClient.builder().fromEnv();
+                    var builder = key == null ? AnthropicOkHttpClient.builder().fromEnv() : AnthropicOkHttpClient.builder().apiKey(key);
+                    if (timeout != null) builder.timeout(timeout).maxRetries(0);
                     Optional.ofNullable(Texts.blankToNull(config.baseUrl())).ifPresent(builder::baseUrl);
                     client = builder.build();
                 }

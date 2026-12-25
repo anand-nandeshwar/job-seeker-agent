@@ -26,6 +26,31 @@
 <button>Save settings</button>
 <p class="hint">Saving scores your jobs again and updates applications that still wait for approval. Applications you already approved stay as they are.</p>
 </form>
+
+<h2 id="ai">AI <span class="badge" th:classappend="${ai.on} ? 'good' : ''" th:text="${ai.on} ? 'On' : 'Off'"></span></h2>
+<p class="muted">Optional. With AI on, the app also researches companies, looks for more employers and tailors your resume. Your resume text and job descriptions then go to the provider you choose, without your email address and phone number. The provider bills you for each use.</p>
+<p class="notice good" role="status" th:if="${aiMessage}" th:text="${aiMessage}"></p>
+<p class="notice bad" role="alert" th:if="${aiError}" th:text="${aiError}"></p>
+<form th:action="@{/settings/ai}" method="post" autocomplete="off">
+<div class="grid">
+<section class="card"><h2>Use</h2>
+  <label class="check"><input type="checkbox" name="on" value="true" th:checked="${ai.on}">Use AI</label>
+  <label for="model">Model</label><select id="model" name="model"><optgroup th:each="p : ${T(com.jobseeker.config.AgentProperties.Provider).values()}" th:label="${p.label}"><option th:each="c : ${ai.choices}" th:if="${c.provider == p}" th:value="${c.id()}" th:text="${c.label}" th:selected="${c == ai.chosen}"></option></optgroup></select>
+  <label for="tokenLimit">Most tokens per search</label><input id="tokenLimit" name="tokenLimit" inputmode="numeric" th:value="${#numbers.formatInteger(ai.tokenLimit, 1, 'COMMA')}" aria-describedby="h3"><p class="hint" id="h3">A search stops using AI when it reaches this. Tokens are what providers charge for, so a lower limit caps the cost.</p>
+</section>
+<section class="card" th:each="k : ${ai.keys}"><h2 th:text="${k.provider.label} + ' key'"></h2>
+  <p class="sm" th:if="${k.variable}">Set by the environment variable <b th:text="${k.variable}"></b>. That one is used, even if you save another here.</p>
+  <p class="sm" th:if="${k.savedEnding}">Saved. It ends in <b th:text="${k.savedEnding}"></b>.</p>
+  <label th:for="${k.field()}" th:text="${k.savedEnding} ? 'Replace it with' : 'API key'"></label><input th:id="${k.field()}" th:name="${k.field()}" type="password" autocomplete="off" spellcheck="false" maxlength="400">
+  <p class="hint" th:if="${k.provider.name() == 'CLAUDE'}">Create one in the <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a>.</p>
+  <p class="hint" th:if="${k.provider.name() == 'OPENAI'}">Create one on the <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI Platform</a>.</p>
+  <label class="check" th:if="${k.savedEnding}"><input type="checkbox" th:name="${k.field()} + 'Remove'" value="true">Remove the saved key</label>
+</section>
+</div>
+<button>Save AI settings</button>
+<p class="hint">You only need a key for the provider you choose. Keys are saved on this computer. Anyone who can open the app's files can read them, so remove the key before you pass this computer on.</p>
+</form>
+<form th:action="@{/settings/ai/test}" method="post"><button class="plain">Test connection</button><p class="hint">Sends one very small request with the saved settings.</p></form>
 </main>
 </body>
 </html>

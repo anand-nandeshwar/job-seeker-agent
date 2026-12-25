@@ -286,4 +286,17 @@ class AgentFlowTest {
         mvc.perform(get("/applications?show=closed").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.containsString("Nothing in this group")));
         mvc.perform(get("/applications?show=nonsense").with(user("me"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString(applied)));
     }
+
+    @Test
+    @Order(97)
+    void savesAiSettingsWithoutEverShowingTheKey() throws Exception {
+        String key = "sk-ant-test-000000000000-abcd";
+        mvc.perform(post("/settings/ai").param("model", "CLAUDE:claude-opus-5-6").param("tokenLimit", "500,000").param("claudeKey", "sk-wrong-provider-0000000000").with(user("me")).with(csrf()))
+                .andExpect(redirectedUrl("/settings#ai")).andExpect(flash().attributeExists("aiError"));
+        mvc.perform(post("/settings/ai").param("model", "CLAUDE:claude-opus-5-6").param("tokenLimit", "500,000").param("claudeKey", key).with(user("me")).with(csrf()))
+                .andExpect(redirectedUrl("/settings#ai")).andExpect(flash().attributeExists("aiMessage"));
+        String page = mvc.perform(get("/settings").with(user("me"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(page).doesNotContain(key).contains("<b>abcd</b>").contains("500,000");
+        mvc.perform(post("/settings/ai").param("on", "true").with(user("me"))).andExpect(status().isForbidden());
+    }
 }

@@ -62,7 +62,7 @@
   <section class="card" th:if="${not aiOn or not #lists.isEmpty(missing)}">
     <h2>Get better results</h2>
     <p class="sm" th:unless="${#lists.isEmpty(missing)}"><b class="warn">Not set yet:</b> <span th:text="${#strings.listJoin(missing, ', ')}"></span>. <a href="/settings">Add them in Settings</a>. Until then they are left out of the scores, and you answer them yourself when you apply.</p>
-    <p class="sm" th:unless="${aiOn}"><b class="warn">AI is off.</b> Matching runs on fixed rules, without company research, web discovery or tailored resumes. The user guide explains how to turn on Claude or OpenAI.</p>
+    <p class="sm" th:unless="${aiOn}"><b class="warn">AI is off.</b> Matching runs on fixed rules, without company research, web discovery or tailored resumes. <a href="/settings#ai">Turn it on in Settings</a>.</p>
   </section>
 </div>
 </div>
