@@ -1,4 +1,6 @@
-# Used only when AI is off. With AI on, roles are derived from the resume itself.
+# Used when AI is off, and always to tell which field a resume belongs to. With AI on, the suggested titles come from the resume itself.
+# "A|B" = any one of them will do. seniorAt: from this many years the title starts with "Senior". maxYears: not suggested above it.
+# Every title must name a field that JobField knows.
 - { title: Senior Java Backend Engineer, minYears: 5, skills: [Java, Spring Boot, REST APIs, Microservices, SQL], growth: Staff Engineer or Technical Lead, duties: Design and build backend services end to end }
 - { title: Senior Software Engineer (Distributed Systems), minYears: 6, skills: [Java, Distributed Systems, Concurrency, Kafka, Scalability & Resilience], growth: Staff or Principal Engineer, duties: Build high-throughput distributed services }
 - { title: Backend Technical Lead, minYears: 8, evidence: LEADERSHIP, skills: [Java, Spring Boot, System Design, Technical Leadership, Mentoring], growth: Architect or Engineering Manager, duties: Lead design and delivery for a backend team }
@@ -8,3 +10,16 @@
 - { title: Security Product Engineer, minYears: 5, skills: [Java, Application Security, Authentication & Authorization, Microservices, Cloud Platforms], growth: Security Architect, duties: Build cybersecurity products }
 - { title: Cloud / Platform Engineer, minYears: 6, skills: [Kubernetes, Docker, CI/CD, Cloud Platforms, Terraform], growth: Platform Architect, duties: Build internal developer platforms }
 - { title: AI Integration / Agentic AI Engineer, minYears: 5, skills: [LLM Integration, AI Agents, RAG, Model Context Protocol, REST APIs], growth: AI Platform Architect, duties: Integrate LLMs and agents into enterprise products }
+- { title: Java Developer, minYears: 0, maxYears: 4, skills: [Java, Spring Boot|Spring Framework, REST APIs, SQL], growth: Senior Java Developer, duties: Build and maintain backend features }
+- { title: Backend Developer, minYears: 0, seniorAt: 5, skills: [Python|Go|Node.js|C#/.NET|Ruby|PHP|Rust|Kotlin|Scala, REST APIs|GraphQL|gRPC, SQL|NoSQL, Microservices|Distributed Systems, Docker|Cloud Platforms], growth: Staff Engineer or Technical Lead, duties: Design and build backend services }
+- { title: Full Stack Developer, minYears: 0, seniorAt: 5, skills: [JavaScript/TypeScript, React|Angular|Vue.js, HTML/CSS, Java|Python|Node.js|C#/.NET|Go|PHP|Ruby, REST APIs|GraphQL, SQL|NoSQL], growth: Technical Lead, duties: Build features across the user interface and the services behind it }
+- { title: Frontend Developer, minYears: 0, seniorAt: 5, skills: [JavaScript/TypeScript, React|Angular|Vue.js, HTML/CSS, Frontend State Management|Frontend Build Tools|Next.js, Frontend Testing|Web Accessibility], growth: Frontend Architect or UI Lead, duties: Build fast and accessible user interfaces }
+- { title: Android Developer, minYears: 0, seniorAt: 5, skills: [Android, Kotlin, Jetpack Compose|Mobile App Releases], growth: Mobile Lead, duties: Build and release Android apps }
+- { title: iOS Developer, minYears: 0, seniorAt: 5, skills: [iOS, SwiftUI|Mobile App Releases], growth: Mobile Lead, duties: Build and release iPhone and iPad apps }
+- { title: Mobile App Developer, minYears: 0, seniorAt: 5, skills: [Flutter|React Native, Android|iOS, Mobile App Releases], growth: Mobile Lead, duties: Build apps that run on Android and iOS }
+- { title: Data Engineer, minYears: 0, seniorAt: 5, skills: [Data Pipelines, SQL, Spark|Hadoop|Flink, Python|Scala, Airflow|Data Warehousing|Snowflake|Databricks], growth: Data Architect, duties: Build and run data pipelines and warehouses }
+- { title: Data Scientist, minYears: 0, seniorAt: 5, skills: [Machine Learning, Statistics, Python Data Libraries, NLP|Computer Vision|Data Visualization], growth: Lead Data Scientist, duties: Turn data into models and decisions }
+- { title: Machine Learning Engineer, minYears: 0, seniorAt: 5, skills: [Machine Learning, Python Data Libraries, MLOps, NLP|Computer Vision|LLM Integration], growth: ML Architect, duties: Build and run machine learning systems }
+- { title: QA Automation Engineer, minYears: 0, seniorAt: 5, skills: [Test Automation, Selenium|Playwright/Cypress|Appium, API Testing, BDD|Performance Testing|Test Planning], growth: Test Architect or QA Lead, duties: Automate tests and keep releases safe }
+- { title: QA Engineer, minYears: 0, seniorAt: 5, skills: [Manual Testing, Test Planning, API Testing|Performance Testing|Test Automation], growth: QA Automation Engineer or QA Lead, duties: Plan and run tests and report defects }
+- { title: DevOps Engineer, minYears: 0, seniorAt: 5, skills: [CI/CD, Kubernetes|Docker, Terraform|Configuration Management|Helm/GitOps, Cloud Platforms, Observability, Linux], growth: Site Reliability Lead or Platform Architect, duties: Automate delivery and keep systems running }

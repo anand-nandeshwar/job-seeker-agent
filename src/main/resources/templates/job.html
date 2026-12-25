@@ -32,7 +32,7 @@
     <th:block th:unless="${#lists.isEmpty(card.match().missingMandatory())}"><h3 class="bad">Missing must-haves</h3><ul class="chips bad"><li th:each="s : ${card.match().missingMandatory()}" th:text="${s}"></li></ul></th:block>
     <th:block th:unless="${#lists.isEmpty(card.match().missingOptional())}"><h3 class="warn">Missing extras</h3><ul class="chips warn"><li th:each="s : ${card.match().missingOptional()}" th:text="${s}"></li></ul></th:block>
     <p th:text="${card.match().experience()} + '.'"></p>
-    <details><summary>How the match was calculated</summary><br><div class="bars"><div th:each="c : ${card.match().criteria()}" th:if="${c.category().weight > 0}"><div th:replace="~{layout :: bar(${c.category().label + ' (' + c.category().weight + '%)'}, ${c.score()}, ${c.detail()})}"></div></div></div>
+    <details><summary>How the match was calculated</summary><br><div class="bars"><div th:each="c : ${card.match().criteria()}" th:if="${c.share() > 0}"><div th:replace="~{layout :: bar(${c.category().label + ' (' + c.share() + '%)'}, ${c.score()}, ${c.detail()})}"></div></div></div>
       <p class="bad" th:if="${card.match().penalty() > 0}"><br>Penalty for missing must-haves: <span th:text="${card.match().penalty()}"></span></p>
       <p class="muted sm"><br>Requirements read by <span th:text="${job.analysisEngine}"></span>.</p></details></section>
   <section class="card"><h2>Job description</h2><div class="pre" th:text="${job.description}"></div></section>

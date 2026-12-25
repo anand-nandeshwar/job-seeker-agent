@@ -4,7 +4,7 @@ This guide takes you from nothing to your first approved job application. You do
 
 ## What the app does
 
-You give it your resume. It searches live job listings for Java, Spring Boot and backend jobs in India, scores each one against your resume, and prepares applications for the best ones. **It never sends an application.** You approve it, apply on the employer's page yourself, and record that you did.
+You give it your resume. It searches live listings for software jobs in India that suit your resume, scores each one against your resume, and prepares applications for the best ones. **It never sends an application.** You approve it, apply on the employer's page yourself, and record that you did.
 
 It runs on your own computer, for one person. If two people want to use it, each needs their own copy.
 
@@ -80,8 +80,8 @@ The key is saved on this computer, and the page only ever shows its last four ch
 ## 5. Run your first search
 
 1. On **Home**, under **Resume**, choose your resume and press **Upload**. PDF, DOC, DOCX and TXT files work.
-2. Check the **Profile** page. It shows the skills it found and the job titles that suit you. If something is missing, add it to your resume and upload it again.
-3. Open **Settings**, enter your cities, salary, notice period and work authorization, and press **Save settings**. Anything you leave empty is left out of the scores, and you answer it yourself when you apply. You can change these at any time.
+2. Check the **Profile** page. It shows the skills it found and the job titles it will look for. If something is missing, add it to your resume and upload it again.
+3. Open **Settings** and check **Job titles**. They come from your resume. Add or remove titles, one per line, or clear the box to go back to the ones from your resume. On the same page, enter your cities, salary, notice period and work authorization, and press **Save settings**. Anything you leave empty is left out of the scores, and you answer it yourself when you apply. You can change these at any time. After changing job titles, press **Search now** on **Home** to collect the new jobs.
 4. Optional: on **Companies**, upload a list or type the names of companies to search first.
 5. Back on **Home**, press **Search now**. A search takes a few minutes, and longer with AI on.
 6. When it is done, press **Read the report**.
@@ -188,5 +188,6 @@ After you change `.env` or get a newer version of the project, run the command f
 | An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |
 | "AI is off" on the Home page | Open **Settings**, tick **Use AI** under **AI** and press **Save AI settings** |
 | **Test connection** fails | "Rejected the credentials" means the key is wrong or was deleted, so paste a new one. If the credit is used up, add credit with the provider |
-| Few or no jobs | On **Jobs**, lower **Minimum match**. Check your cities under **Settings**. The app covers Java and backend jobs in India only |
+| Few or no jobs | On **Jobs**, lower **Minimum match**. Check your cities under **Settings**. Under **Job titles** there, add other titles that employers use for your work. The app covers software jobs in India, and most built-in employers are technology companies |
+| "I could not tell from your resume which jobs to look for" | Open **Settings** and enter your job titles. For work outside software, scores are rough, and most jobs must come from your alert emails |
 | It didn't search this morning | The app and the computer must be on at 08:00 India time. Press **Search now** instead |

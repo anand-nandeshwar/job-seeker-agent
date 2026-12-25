@@ -7,6 +7,7 @@ import com.jobseeker.resume.RoleRecommendation.Fit;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -43,7 +44,7 @@ public class RoleRecommender {
                 Draft draft = ai.structured("""
                         Recommend 8 to 14 job titles for this candidate in the Indian IT market. Derive them from the evidence, not
                         from a fixed list, and include useful titles the candidate may not have thought of.
-                        Do not recommend Staff, Principal, Architect or Manager titles because of years alone: they need demonstrated
+                        Each title must be one that employers use in job postings, without commas. Do not recommend Staff, Principal, Architect or Manager titles because of years alone: they need demonstrated
                         architecture or leadership evidence, otherwise classify them as STRETCH_ROLE or NOT_SUITABLE.
                         matchPercent is 0 to 100 and must be consistent with the fit. Be candid about gaps.
                         """, AiClient.untrusted("candidate-profile", Json.write(anonymous)), Draft.class);
@@ -63,7 +64,10 @@ public class RoleRecommender {
         Map<String, Double> credit = credits(profile, catalog);
         List<RoleRecommendation> out = new ArrayList<>();
         for (Map<String, Object> a : archetypes) {
-            List<String> skills = (List<String>) a.get("skills");
+            if (a.get("maxYears") instanceof Integer max && profile.totalYears() != null && profile.totalYears() > max) continue;
+            // For "A|B", the one the resume shows best.
+            List<String> skills = ((List<String>) a.get("skills")).stream().map(s -> Arrays.stream(s.split("\\|"))
+                    .max(Comparator.comparingDouble(o -> credit.getOrDefault(o, 0.0))).filter(o -> credit.containsKey(o)).orElse(s.replace("|", " or "))).toList();
             double score = skills.stream().mapToDouble(s -> credit.getOrDefault(s, 0.0)).average().orElse(0) * 100;
             List<String> missing = new ArrayList<>(skills.stream().filter(s -> credit.getOrDefault(s, 0.0) < 0.5).toList());
             int minYears = (int) a.get("minYears");
@@ -81,8 +85,10 @@ public class RoleRecommender {
             int percent = (int) Math.round(Math.clamp(score, 0, 100));
             Fit fit = percent >= 80 ? Fit.BEST_FIT : percent >= 65 ? Fit.ADJACENT_FIT : percent >= 50 ? Fit.GROWTH_OPPORTUNITY
                     : percent >= 30 ? Fit.STRETCH_ROLE : Fit.NOT_SUITABLE;
+            if (fit == Fit.NOT_SUITABLE) continue;
+            boolean senior = a.get("seniorAt") instanceof Integer from && profile.totalYears() != null && profile.totalYears() >= from;
             List<String> has = skills.stream().filter(s -> credit.getOrDefault(s, 0.0) >= 0.5).toList();
-            out.add(new RoleRecommendation((String) a.get("title"), fit, percent,
+            out.add(new RoleRecommendation((senior ? "Senior " : "") + a.get("title"), fit, percent,
                     has.isEmpty() ? "Few of this role's core skills are in the resume." : "The resume shows " + String.join(", ", has) + ".",
                     has, missing, missing.isEmpty() ? "None needed" : "Build evidence for: " + String.join(", ", missing),
                     (String) a.get("duties"), (String) a.get("growth")));

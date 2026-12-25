@@ -16,6 +16,8 @@
   <p th:if="${resume.changeSummary}"><b>Compared with your previous resume:</b> <span th:text="${resume.changeSummary}"></span></p>
 </section>
 <h2>Recommended positions</h2>
+<p class="muted" th:if="${!#lists.isEmpty(titles)}">I collect jobs like these: <b th:text="${#strings.listJoin(titles, ', ')}"></b>. <a href="/settings">Change the job titles in Settings</a>.</p>
+<p class="notice warn" th:if="${#lists.isEmpty(titles)}">I could not tell from your resume which jobs to look for. <a href="/settings">Add job titles in Settings</a>.</p>
 <section class="card list"><article class="item" th:each="r : ${roles}"><span th:replace="~{layout :: ring(${r.matchPercent() + 0.0}, 'Match', '')}"></span>
   <div><h3 class="t" th:text="${r.title()}"></h3><p th:text="${r.why()}"></p><p class="muted sm">Gaps: <span th:text="${#lists.isEmpty(r.missingSkills())} ? 'none' : ${#strings.listJoin(r.missingSkills(), ', ')}"></span></p>
     <details><summary>More about this role</summary><div><p class="sm"><b>What you would do:</b> <span th:text="${r.responsibilities()}"></span></p><p class="sm"><b>Preparation:</b> <span th:text="${r.preparation()}"></span></p><p class="sm"><b>Growth:</b> <span th:text="${r.growth()}"></span></p></div></details></div>

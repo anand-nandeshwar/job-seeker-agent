@@ -54,11 +54,21 @@ public final class TestSupport {
                 new AgentProperties.Ai(provider, mode, "", AgentProperties.Effort.MEDIUM, aiUrl, tokenLimit, 5, 5, 3),
                 new AgentProperties.Search(false, "0 0 8 * * *", "Asia/Kolkata", 15, 30, 20, 30, 0),
                 new AgentProperties.Application(80, 5, 7),
-                new AgentProperties.Preferences(List.of("Pune", "Bangalore", "Hyderabad"), true, "30-35", 45.0, 40.0, 50.0, "", ""));
+                new AgentProperties.Preferences(List.of("Pune", "Bangalore", "Hyderabad"), true, "30-35", 45.0, 40.0, 50.0, "", "", List.of()));
     }
 
     public static UserPreferences preferences() {
         return properties()::preferences;
+    }
+
+    /** Follows the resume's own titles unless some are given. */
+    public static com.jobseeker.resume.JobTargets targets(String... titles) {
+        try {
+            AgentProperties.Preferences p = properties().preferences().withJobTitles(List.of(titles));
+            return new com.jobseeker.resume.JobTargets(null, new com.jobseeker.resume.RoleRecommender(NO_AI, catalog()), () -> p);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public static AgentProperties properties() {
