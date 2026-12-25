@@ -4,9 +4,17 @@ A private web app that runs on your own computer. It reads your resume, finds ma
 
 **New here? Follow the [user guide](docs/USER-GUIDE.md).** It covers installing, your first search and applying, step by step.
 
+## What it does
+
+- **Finds jobs** on 35 employers' public job feeds, searches every day, and imports your LinkedIn, Naukri and Indeed job alert emails.
+- **Scores each job** against your resume, and shows the skills you have and lack.
+- **Prepares applications** for the best matches: resume, cover letter and form answers.
+- **Tracks them** from approval to interview, with follow-up dates and an Excel download.
+- **With AI on**, also researches companies, finds more employers and tailors your resume. You choose Claude or OpenAI and use your own key.
+
 ## Start it
 
-You need Java 21 and Maven.
+You need Java 21 and Maven. To use Docker instead, see [Docker with PostgreSQL](#docker-with-postgresql).
 
 ```powershell
 mvn package -DskipTests
@@ -17,41 +25,42 @@ java -jar target/job-seeker-agent.jar
 ```
 
 1. Open http://127.0.0.1:8080. The user name is `agent`. The password is created on the first start and saved in `data/ui-password.txt`.
-2. Upload your resume (PDF, DOCX or TXT). The original file is never changed.
-3. Optional: upload a list of companies to search first.
-4. Press **Search now**. A full search takes a few minutes. Then read the report.
+2. Upload your resume (PDF, DOC, DOCX or TXT). The original file is never changed.
+3. Open **Settings** and enter your cities, salary, notice period and work authorization.
+4. Optional: [turn AI on](#turn-ai-on), or upload a list of companies to search first.
+5. Press **Search now** on **Home**. A full search takes a few minutes. Then read the report.
 
 After that it searches every day at 08:00 India time, as long as the app is running.
+
+To update, stop the app with Ctrl+C, get the new version, and run the two commands again. Your data stays.
 
 ## Turn AI on
 
 The app works without AI, but with less. Matching then uses fixed rules, and these are unavailable: company research and tiers, finding new employers on the web, and tailored resumes.
 
-Open **Settings**, go to **AI**, tick **Use AI**, choose a model, paste your API key and press **Save AI settings**. **Test connection** checks the key. Changes apply at once, without a restart.
+1. Create an API key in the [Claude Console](https://platform.claude.com/settings/keys) or on the [OpenAI Platform](https://platform.openai.com/api-keys). Both bill you for use, separately from a claude.ai or ChatGPT subscription.
+2. In **Settings**, under **AI**, tick **Use AI**, choose a model and paste the key.
+3. Press **Save AI settings**, then **Test connection**.
+4. If you uploaded your resume before this, upload it again so the AI reads it too.
 
-You choose the provider: Claude (the default) or OpenAI. Only the one you choose is used. Saved keys are kept unencrypted in the app's database, and the page shows only their last four characters.
+Changes apply at once, without a restart. **Most tokens per search** caps the use of each search, and starts at 2,000,000. When a search reaches it, the remaining AI steps are skipped and reported.
 
-You can also set AI up outside the app, as described below. The page wins over these settings once you have saved it, except that a key in an environment variable is always used first.
+| Provider | Models | Good to know |
+|---|---|---|
+| Claude (default) | Claude Opus 5.6 (recommended), Claude Sonnet 5.6 | Opus 5.6 requires 30-day data retention on your Claude account. If a model's safety checks decline a request, the API retries it on another Claude model |
+| OpenAI | GPT-6.2 Sol (recommended), GPT-6.3 Astra | [Web searches cost extra](https://developers.openai.com/api/docs/pricing). The app asks OpenAI not to store its responses, but OpenAI may keep [abuse monitoring logs](https://developers.openai.com/api/docs/guides/your-data) for up to 30 days |
 
-### Claude
+### Set AI up outside the app
 
-```powershell
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-```
+This suits servers and shared setups. Until you first save the AI section in Settings, these environment variables decide. After that, the page does, except that a key in an environment variable is always used before a saved one.
 
-With `ant auth login`, also set `AGENT_AI_MODE=on`. With `ANTHROPIC_API_KEY`, it turns on by itself. Usage is billed to your Claude Console account.
+- **Claude:** sign in with the `ant` command line tool and set `AGENT_AI_MODE=on`, or set `ANTHROPIC_API_KEY`.
 
-The model is Claude Opus 5.6, which requires 30-day data retention on your Claude account. If its safety checks decline a request, the API retries it on another Claude model (the `fallbacks` setting).
+  ```powershell
+  ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+  ```
 
-### OpenAI
-
-Set `AGENT_AI_PROVIDER=openai` and `OPENAI_API_KEY`. Usage is billed to your OpenAI API account, separately from a ChatGPT subscription, and web searches cost extra. See [OpenAI's prices](https://developers.openai.com/api/docs/pricing).
-
-The model is `gpt-6.2-sol`. For OpenAI's strongest and more expensive model, set `AGENT_AI_MODEL=gpt-6.3-astra`. The app asks OpenAI not to store its responses, but OpenAI may still keep [abuse monitoring logs](https://developers.openai.com/api/docs/guides/your-data) for up to 30 days.
-
-### Token limit
-
-Each search stops using AI at 2,000,000 tokens. Change **Most tokens per search** in Settings to raise or lower that.
+- **OpenAI:** set `AGENT_AI_PROVIDER=openai` and `OPENAI_API_KEY`.
 
 ## Your settings
 
@@ -59,10 +68,13 @@ Enter your cities, salary, notice period and work authorization on the **Setting
 
 The same values can be set under `preferences` in `config/agent.yml`. They count until you first save the Settings page. After that, only the page counts.
 
+Saving the page scores your jobs again and updates the answers in applications that still wait for approval. Applications you already approved stay as they are.
+
 | Environment variable | Purpose |
 |---|---|
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | An API key, used before one saved in the app |
 | `AGENT_AI_PROVIDER` | `claude` or `openai` |
-| `AGENT_AI_MODE` | `auto`, `on` or `off` |
+| `AGENT_AI_MODE` | `auto` (on when a key is set), `on` or `off` |
 | `AGENT_AI_MODEL` | Another model of the same provider. Leave it empty for the default |
 | `AGENT_UI_PASSWORD` | Choose your own password |
 | `AGENT_DATA_DIR` | Where data is kept. Use an absolute path, or one that starts with `./` |
@@ -77,7 +89,7 @@ Copy `.env.example` to `.env`, set the two passwords, then run:
 docker compose up -d --build
 ```
 
-Then turn AI on in **Settings**, or set the keys in `.env`. Docker can't use an `ant` sign-in.
+Open http://127.0.0.1:8080 and sign in as `agent` with the `AGENT_UI_PASSWORD` you chose. Turn AI on in **Settings**, or set a key in `.env`. Docker can't use an `ant` sign-in.
 
 ## Where jobs come from
 
@@ -101,8 +113,10 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 ## How scoring works
 
 - Scores are calculated in code, not by the AI. The AI only supplies evidence, and its quotes are checked against the resume and the job description.
+- The overall score is 40% resume match, 30% company quality, 15% salary, 10% career growth and 5% location.
 - A job without a description gets no score, and no application can be prepared for it.
 - Something unknown, such as salary, is left out of the score and disclosed. The coverage percentage shows how much of the score rests on known facts.
+- Older postings move down the lists after 30, 90 and 180 days, but their scores stay the same. Jobs posted more than 180 days ago are marked **Old posting**.
 - A company rating needs a source page. Without one it stays "Unknown".
 - A tailored resume can only use what is in your own resume.
 
@@ -116,7 +130,9 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 
 ## Your data
 
-Everything is stored in `data/`, which git ignores. It holds your resume and salary details, so protect that folder.
+Everything is stored in `data/`, which git ignores. With Docker, it is in the two Docker volumes instead, and `docker compose down -v` deletes it for good.
+
+It holds your resume, salary details and any API key you saved. The key is not encrypted, and the page shows only its last four characters. Protect these files, and remove the key in **Settings** before you pass the computer on.
 
 With AI on, your resume text and the job descriptions go to the provider you chose, Claude or OpenAI. Your email address and phone number are removed first; your name is not. Job sites receive only requests for their public listings.
 
@@ -137,5 +153,7 @@ The tests use a made-up resume and local stand-ins for the job feeds, the Claude
 | `application` | Packages, approval, tracking |
 | `search` | The 19-step search and the daily schedule |
 | `report` | Reports and the Excel tracker |
-| `ai` | The only code that calls Claude or OpenAI |
+| `config` | Settings and sign-in |
+| `common` | Shared helpers |
+| `ai` | AI settings, and the code that calls Claude or OpenAI |
 | `web` | Pages |
