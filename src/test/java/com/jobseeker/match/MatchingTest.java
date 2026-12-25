@@ -28,7 +28,7 @@ class MatchingTest {
             - Rust-coloured hoodies and Python classes
             """;
     private final JobAnalyzer analyzer = new JobAnalyzer(TestSupport.NO_AI, TestSupport.catalog());
-    private final Scorer scorer = new Scorer(TestSupport.catalog(), new Locations(TestSupport.properties()), TestSupport.properties());
+    private final Scorer scorer = new Scorer(TestSupport.catalog(), new Locations(TestSupport.preferences()), TestSupport.preferences());
 
     @Test
     void readsRequirementsOnlyFromTheRightParts() {

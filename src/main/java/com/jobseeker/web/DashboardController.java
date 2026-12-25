@@ -1,6 +1,7 @@
 package com.jobseeker.web;
 
 import com.jobseeker.ai.AiClient;
+import com.jobseeker.application.ApplicationFilter;
 import com.jobseeker.application.ApplicationService;
 import com.jobseeker.application.ApplicationStatus;
 import com.jobseeker.application.JobApplication;
@@ -9,11 +10,13 @@ import com.jobseeker.common.UserFacingException;
 import com.jobseeker.company.Company;
 import com.jobseeker.company.CompanyRepository;
 import com.jobseeker.company.CompanyService;
-import com.jobseeker.config.AgentProperties;
+import com.jobseeker.config.AgentProperties.Preferences;
+import com.jobseeker.config.PreferenceStore;
 import com.jobseeker.job.JobIntake;
 import com.jobseeker.job.JobPosting;
 import com.jobseeker.job.JobPostingRepository;
 import com.jobseeker.job.PortalImport;
+import com.jobseeker.match.Ranking;
 import com.jobseeker.match.ScoringService;
 import com.jobseeker.report.ReportRenderer;
 import com.jobseeker.report.TrackerExport;
@@ -27,8 +30,10 @@ import java.nio.file.Path;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.core.io.FileSystemResource;
@@ -62,12 +67,13 @@ public class DashboardController {
     private final TrackerExport export;
     private final AiClient ai;
     private final PortalImport portals;
-    private final AgentProperties.Preferences preferences;
+    private final PreferenceStore preferences;
+    private final Ranking ranking;
 
     public DashboardController(ResumeService resumes, CompanyService companies, CompanyRepository companyRepository, JobPostingRepository jobs,
                                JobIntake intake, ScoringService scoring, ApplicationService applications, SearchService search,
                                SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, AiClient ai, PortalImport portals,
-                               AgentProperties properties) {
+                               PreferenceStore preferences, Ranking ranking) {
         this.resumes = resumes;
         this.companies = companies;
         this.companyRepository = companyRepository;
@@ -81,12 +87,19 @@ public class DashboardController {
         this.export = export;
         this.ai = ai;
         this.portals = portals;
-        this.preferences = properties.preferences();
+        this.preferences = preferences;
+        this.ranking = ranking;
     }
 
     @ModelAttribute("aiOn")
     boolean aiOn() {
         return ai.enabled();
+    }
+
+    /** Shown as a number next to "Applications" on every page. */
+    @ModelAttribute("waiting")
+    long waiting() {
+        return applications.all().stream().filter(ApplicationFilter.WAITING::matches).count();
     }
 
     @GetMapping("/login")
@@ -100,13 +113,14 @@ public class DashboardController {
         List<JobApplication> apps = applications.all();
         model.addAttribute("resume", resumes.active().orElse(null));
         model.addAttribute("run", search.latest().orElse(null));
-        model.addAttribute("top", ranked.stream().limit(10).toList());
+        model.addAttribute("top", ranked.stream().limit(8).toList());
         model.addAttribute("relevant", ranked.stream().filter(j -> j.getMatchScore() >= SearchService.RELEVANT).count());
         model.addAttribute("open", jobs.findLive().size());
+        model.addAttribute("ready", apps.stream().filter(a -> a.getStatus() == ApplicationStatus.READY_TO_APPLY).count());
         model.addAttribute("pending", apps.stream().filter(a -> a.getStatus() == ApplicationStatus.APPROVAL_PENDING).count());
         model.addAttribute("applied", apps.stream().filter(a -> a.getAppliedAt() != null).count());
         model.addAttribute("listed", companyRepository.findByPriorityTrue().size());
-        model.addAttribute("missing", preferences.missing());
+        model.addAttribute("missing", preferences.current().missing());
         return "home";
     }
 
@@ -217,8 +231,15 @@ public class DashboardController {
     }
 
     @GetMapping("/applications")
-    String applications(Model model) {
-        model.addAttribute("applications", applications.all());
+    String applications(@RequestParam(defaultValue = "all") String show, Model model) {
+        ApplicationFilter chosen = ApplicationFilter.of(show);
+        List<JobApplication> all = applications.all();
+        Map<ApplicationFilter, Long> counts = new EnumMap<>(ApplicationFilter.class);
+        for (ApplicationFilter f : ApplicationFilter.values()) counts.put(f, all.stream().filter(f::matches).count());
+        model.addAttribute("total", all.size());
+        model.addAttribute("counts", counts);
+        model.addAttribute("chosen", chosen);
+        model.addAttribute("applications", all.stream().filter(chosen::matches).toList());
         return "applications";
     }
 
@@ -279,6 +300,32 @@ public class DashboardController {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
 
+    @GetMapping("/settings")
+    String settings(Model model) {
+        // After a mistake the form comes back as it was typed.
+        if (!model.containsAttribute("form")) model.addAttribute("form", SettingsForm.of(preferences.current()));
+        return "settings";
+    }
+
+    @PostMapping("/settings")
+    String saveSettings(@ModelAttribute SettingsForm form, Principal user, RedirectAttributes flash) {
+        Preferences old = preferences.current();
+        Preferences now;
+        try {
+            now = form.toPreferences(old);
+        } catch (UserFacingException e) {
+            flash.addFlashAttribute("form", form);
+            flash.addFlashAttribute("error", e.getMessage());
+            return "redirect:/settings";
+        }
+        preferences.save(now);
+        int packages = applications.refreshAnswers(user.getName());
+        boolean scored = search.rescore();
+        flash.addFlashAttribute("message", "Settings saved." + (scored ? " Your jobs have been scored again." : " Your jobs are scored again when the running search ends.")
+                + (packages > 0 ? " Applications updated and waiting for your approval: " + packages + "." : ""));
+        return "redirect:/settings";
+    }
+
     @GetMapping("/companies")
     String companies(Model model) {
         model.addAttribute("companies", companyRepository.findAllByOrderByPriorityDescNameAsc());
@@ -333,7 +380,7 @@ public class DashboardController {
 
     private List<JobPosting> ranked() {
         return jobs.findLive().stream().filter(j -> j.getOverallScore() != null)
-                .sorted(Comparator.comparing(JobPosting::getOverallScore).reversed()).toList();
+                .sorted(ranking.bestFirst()).toList();
     }
 
     private static void requireFile(MultipartFile file) {

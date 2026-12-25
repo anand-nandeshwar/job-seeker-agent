@@ -7,6 +7,7 @@ agent:
     schedule-enabled: true
     cron: "0 0 8 * * *" # every day at 08:00
     zone: Asia/Kolkata
+  # Easier: leave these empty and use the Settings page in the app. Once you save that page, it replaces these values.
   # Anything left empty is left out of the scores, and you answer it yourself when you apply.
   preferences:
     locations: []            # for example [Mumbai, Chennai]

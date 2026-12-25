@@ -116,6 +116,24 @@ public class ApplicationService {
         return move(app, ApplicationStatus.APPROVAL_PENDING, actor, "Cover letter edited; approval is needed again");
     }
 
+    /**
+     * Puts changed settings into every package still waiting for approval. An approved package stays exactly as approved.
+     *
+     * @return how many packages changed
+     */
+    public int refreshAnswers(String actor) {
+        int changed = 0;
+        for (JobApplication app : all()) {
+            if (app.getStatus() != ApplicationStatus.APPROVAL_PENDING || app.getPackageJson() == null) continue;
+            ApplicationPackage pack = app.pack().withAnswers(builder.settingsAnswers());
+            if (pack.equals(app.pack())) continue;
+            setPackage(app, pack);
+            move(app, ApplicationStatus.APPROVAL_PENDING, actor, "Form answers updated from the settings");
+            changed++;
+        }
+        return changed;
+    }
+
     /** @param packageHash the version the user was looking at, so a later change can never be approved unseen */
     public JobApplication approve(UUID id, String packageHash, String actor) {
         JobApplication app = get(id);

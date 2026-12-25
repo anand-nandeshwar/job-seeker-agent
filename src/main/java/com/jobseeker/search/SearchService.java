@@ -14,6 +14,7 @@ import com.jobseeker.company.CompanyRepository;
 import com.jobseeker.company.CompanyResearcher;
 import com.jobseeker.company.CompanyService;
 import com.jobseeker.config.AgentProperties;
+import com.jobseeker.config.UserPreferences;
 import com.jobseeker.job.BoardClient;
 import com.jobseeker.job.BoardProvider;
 import com.jobseeker.job.JobIntake;
@@ -21,6 +22,7 @@ import com.jobseeker.job.JobPosting;
 import com.jobseeker.job.JobPosting.Status;
 import com.jobseeker.job.JobPostingRepository;
 import com.jobseeker.job.RawJob;
+import com.jobseeker.match.Ranking;
 import com.jobseeker.match.ScoringService;
 import com.jobseeker.report.ReportService;
 import com.jobseeker.resume.CandidateProfile;
@@ -36,7 +38,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +61,6 @@ public class SearchService {
     private static final Logger log = LoggerFactory.getLogger(SearchService.class);
     /** From this Resume Match upwards an opening counts as relevant for a company. */
     public static final double RELEVANT = 60;
-    private static final Duration STALE_POSTING = Duration.ofDays(180);
     private static final Duration BOARD_LOOKUP_TTL = Duration.ofDays(7);
 
     private final ResumeService resumes;
@@ -79,12 +79,16 @@ public class SearchService {
     private final AiClient ai;
     private final Clock clock;
     private final AgentProperties properties;
+    private final UserPreferences user;
+    private final Ranking ranking;
     private final AtomicBoolean busy = new AtomicBoolean();
+    private final AtomicBoolean rescoreWanted = new AtomicBoolean();
 
     public SearchService(ResumeService resumes, CompanyService companies, CompanyRepository companyRepository, CompanyResearcher researcher,
                          EmployerDiscovery discovery, BoardClient boards, JobIntake intake, JobPostingRepository jobs, ScoringService scoring,
                          ApplicationService applications, JobApplicationRepository applicationRepository, ReportService reports,
-                         SearchRunRepository runs, AiClient ai, Clock clock, AgentProperties properties) {
+                         SearchRunRepository runs, AiClient ai, Clock clock, AgentProperties properties,
+                         UserPreferences user, Ranking ranking) {
         this.resumes = resumes;
         this.companies = companies;
         this.companyRepository = companyRepository;
@@ -101,6 +105,8 @@ public class SearchService {
         this.ai = ai;
         this.clock = clock;
         this.properties = properties;
+        this.user = user;
+        this.ranking = ranking;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -153,9 +159,33 @@ public class SearchService {
                 execute(started, resume);
             } finally {
                 busy.set(false);
+                rescoreIfWanted();
             }
         });
         return run;
+    }
+
+    /**
+     * Scores every job again after the settings changed. A run and a rescore would overwrite each other's work, so during a
+     * run this waits until the run has ended.
+     *
+     * @return false when it has to wait
+     */
+    public boolean rescore() {
+        rescoreWanted.set(true);
+        return rescoreIfWanted();
+    }
+
+    private boolean rescoreIfWanted() {
+        while (rescoreWanted.get()) {
+            if (!busy.compareAndSet(false, true)) return false;
+            try {
+                if (rescoreWanted.getAndSet(false)) resumes.active().ifPresent(scoring::rescoreAll);
+            } finally {
+                busy.set(false);
+            }
+        }
+        return true;
     }
 
     private void execute(SearchRun run, ResumeVersion resume) {
@@ -240,7 +270,7 @@ public class SearchService {
     /** Best first. Jobs without a score are left out: there is nothing to rank them on. */
     private List<JobPosting> ranked() {
         return jobs.findLive().stream().filter(j -> j.getOverallScore() != null)
-                .sorted(Comparator.comparing(JobPosting::getOverallScore).reversed()).toList();
+                .sorted(ranking.bestFirst()).toList();
     }
 
     private void locateBoards(List<Company> list) {
@@ -300,7 +330,7 @@ public class SearchService {
         String starters = first ? "Starter employers added. " : "";
         if (!ai.enabled()) return starters + "Web discovery needs AI, so only known employers were searched";
         try {
-            EmployerDiscovery.Found found = discovery.discover(profile, roles, properties.preferences().locations(),
+            EmployerDiscovery.Found found = discovery.discover(profile, roles, user.current().locations(),
                     companyRepository.findAll().stream().map(Company::getName).toList());
             for (EmployerDiscovery.Employer e : found.employers()) {
                 long before = companyRepository.count();
@@ -333,7 +363,6 @@ public class SearchService {
     private void analyse(ResumeVersion resume, RunLog out) {
         if (!ai.enabled()) return;
         List<JobPosting> queue = ranked().stream().filter(scoring::needsAi)
-                .sorted(Comparator.comparing(JobPosting::getMatchScore).reversed())
                 .limit(properties.ai().maxJobsAnalysedPerRun()).toList();
         for (JobPosting job : queue) {
             try {
@@ -376,7 +405,7 @@ public class SearchService {
         ranked.stream()
                 .filter(j -> j.getMatchScore() >= properties.application().autoPrepareMinMatch() && j.getStatus() == Status.OPEN)
                 // Very old postings are often left open by mistake, so those wait for the user to ask.
-                .filter(j -> j.getPostedAt() == null || j.getPostedAt().isAfter(clock.instant().minus(STALE_POSTING)))
+                .filter(j -> !ranking.old(j.getPostedAt()))
                 .filter(j -> applicationRepository.findByFingerprint(j.getFingerprint()).isEmpty())
                 .limit(properties.application().maxAutoPreparedPerRun())
                 .forEach(j -> {

@@ -95,7 +95,7 @@ class JobFeedsTest {
 
     @Test
     void recognisesLocationsAndTheSameJobOnTwoPortals() {
-        Locations l = new Locations(TestSupport.properties());
+        Locations l = new Locations(TestSupport.preferences());
         assertThat(l.fit("Bengaluru, Karnataka, India")).isEqualTo(100);
         assertThat(l.fit("Remote - India")).isEqualTo(100);
         assertThat(l.fit("Remote")).isNull();
