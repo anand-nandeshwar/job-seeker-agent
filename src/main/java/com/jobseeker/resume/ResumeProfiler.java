@@ -44,7 +44,7 @@ public class ResumeProfiler {
 
     // What the model fills in. Contact details are removed from the text before it is sent.
     public record Draft(
-            String headline, Optional<Double> totalYears, List<DraftSkill> skills, List<DraftJob> employment,
+            String headline, boolean softwareCareer, Optional<Double> totalYears, List<DraftSkill> skills, List<DraftJob> employment,
             List<DraftEvidence> leadership, List<DraftEvidence> architecture, List<DraftEvidence> achievements,
             List<String> domains, List<String> certifications, List<String> education) {}
 
@@ -67,12 +67,16 @@ public class ResumeProfiler {
         if (!ai.enabled()) return rules;
         try {
             Draft draft = ai.structured("""
-                    You analyse a software engineer's resume into a structured profile.
+                    You analyse a resume of any profession into a structured profile.
+                    softwareCareer is true when the person's work is building, testing, running or analysing software or data systems.
                     Skill levels: EXPERT = deep, repeated hands-on ownership; STRONG = solid hands-on professional use;
                     WORKING = some professional use; BASIC = brief exposure; MENTIONED = only listed, no demonstrated use.
                     For each skill give the single best supporting quote, preferring project work over a skills list.
                     Include every distinct technical, architecture, security, cloud, frontend, mobile, data, testing, AI and leadership skill.
-                    totalYears is total professional software experience, only if stated or clear from the dates.
+                    Outside software, include every distinct skill, method, procedure, tool and subject the work needs, named the way
+                    job postings name it, with category PROFESSIONAL. Licences, registrations and certificates go in certifications,
+                    and degrees in education, each copied word for word.
+                    totalYears is total experience in the person's main profession, only if stated or clear from the dates.
                     """, AiClient.untrusted("resume", redactContacts(resume)), Draft.class);
             return verified(draft, resume, rules);
         } catch (AiUnavailableException e) {
@@ -107,7 +111,7 @@ public class ResumeProfiler {
                 draft.headline(), draft.totalYears().orElse(rules.totalYears()), List.copyOf(skills.values()),
                 jobs.isEmpty() ? rules.employment() : jobs,
                 keep(draft.leadership(), resume), keep(draft.architecture(), resume), keep(draft.achievements(), resume),
-                draft.domains(), quoted(draft.certifications(), resume), quoted(draft.education(), resume), discarded);
+                draft.domains(), quoted(draft.certifications(), resume), quoted(draft.education(), resume), discarded, draft.softwareCareer());
     }
 
     private static List<Evidence> keep(List<DraftEvidence> items, String resume) {
@@ -145,7 +149,7 @@ public class ResumeProfiler {
                         .filter(l -> !l.equals(first) && !EMAIL.matcher(l).find() && !PHONE.matcher(l).find()).limit(3).reduce((a, b) -> a + " " + b).orElse(null),
                 years.find() ? Double.valueOf(years.group(1)) : null, skills, jobs,
                 evidence(experience, LEADERSHIP), evidence(experience, ARCHITECTURE), evidence(experience, MEASURED), List.of(),
-                sections.getOrDefault(Section.CERTIFICATIONS, List.of()), sections.getOrDefault(Section.EDUCATION, List.of()), List.of());
+                sections.getOrDefault(Section.CERTIFICATIONS, List.of()), sections.getOrDefault(Section.EDUCATION, List.of()), List.of(), null);
     }
 
     private static List<Evidence> evidence(List<String> lines, Pattern p) {

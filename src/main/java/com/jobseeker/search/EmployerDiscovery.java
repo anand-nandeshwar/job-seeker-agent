@@ -31,8 +31,8 @@ public class EmployerDiscovery {
                 .collect(Collectors.joining(", "));
         String titles = String.join(", ", jobTitles.stream().limit(6).toList());
         Research research = ai.research("""
-                You find employers with engineering teams in India that are hiring now. Cover product, SaaS, fintech, cybersecurity,
-                global capability centers, services, consulting and startups. Look at company career pages, public job boards
+                You find employers in India that are hiring now for the candidate's kind of work. For software work, cover product, SaaS, fintech, cybersecurity,
+                global capability centers, services, consulting and startups; for other work, the kinds of employer that hire for it. Look at company career pages, public job boards
                 (Greenhouse, Lever, Ashby, SmartRecruiters) and public job listings. Prefer employers not already known.
                 For each employer give its name, why it suits the candidate, the page that shows it, its careers page and, when you
                 saw one, its public job board address. List specific current openings only when you saw the page, with its exact URL.

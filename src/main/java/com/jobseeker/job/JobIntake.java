@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 /** Stores postings, spots duplicates and closes the ones an employer has taken down. */
 @Service
 public class JobIntake {
+    private static final java.time.Duration SEARCH_RESULT_LIFE = java.time.Duration.ofDays(14);
     private static final Pattern CITY = Pattern.compile("\\b(pune|bangalore|hyderabad|mumbai|chennai|gurgaon|noida|delhi|kolkata|ahmedabad|kochi|remote)\\b");
 
     private final JobPostingRepository jobs;
@@ -91,6 +92,34 @@ public class JobIntake {
                 new RawJob(l.externalId(), l.title(), l.location(), l.url(), description, l.salary(), null), Status.UNVERIFIED);
         job.setDescriptionComplete(l.description() != null);
         return Optional.of(save(job));
+    }
+
+    /** @return the job on file, and whether it is new; a description the user pasted in is kept */
+    public Found addFromSearch(Company company, RawJob raw) {
+        Optional<JobPosting> known = jobs.findBySourceAndExternalId(AdzunaClient.SOURCE, raw.externalId());
+        JobPosting job = known.orElseGet(JobPosting::new);
+        if (known.isEmpty() || !job.isDescriptionComplete()) {
+            fill(job, company, AdzunaClient.SOURCE, raw, Status.UNVERIFIED);
+            job.setDescriptionComplete(false);
+        }
+        job.setStatus(Status.UNVERIFIED);
+        job.setLastVerifiedAt(clock.instant());
+        return new Found(save(job), known.isEmpty());
+    }
+
+    public record Found(JobPosting job, boolean added) {}
+
+    /** The search shows only its best results, so a job that is missing once may still be open. After two weeks it is not kept. */
+    public int closeStale(Set<java.util.UUID> tracked) {
+        Instant limit = clock.instant().minus(SEARCH_RESULT_LIFE);
+        int closed = 0;
+        for (JobPosting j : jobs.findBySourceAndStatusNot(AdzunaClient.SOURCE, Status.CLOSED)) {
+            if (!tracked.contains(j.getId()) && (j.getLastVerifiedAt().isBefore(limit) || !wantedTitle(j.getTitle()))) {
+                close(j);
+                closed++;
+            }
+        }
+        return closed;
     }
 
     /** Completes a job from an alert email, so that it can be scored. */

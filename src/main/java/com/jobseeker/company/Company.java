@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Company {
-    public enum Origin { UPLOADED, STARTER, DISCOVERED, MANUAL, PORTAL }
+    public enum Origin { UPLOADED, STARTER, DISCOVERED, MANUAL, PORTAL, JOB_SEARCH }
 
     @Id
     private UUID id = UUID.randomUUID();

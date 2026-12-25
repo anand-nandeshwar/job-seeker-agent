@@ -4,7 +4,9 @@ This guide takes you from nothing to your first approved job application. You do
 
 ## What the app does
 
-You give it your resume. It searches live listings for software jobs in India that suit your resume, scores each one against your resume, and prepares applications for the best ones. **It never sends an application.** You approve it, apply on the employer's page yourself, and record that you did.
+You give it your resume. It searches live listings for jobs in India that suit your resume, scores each one against your resume, and prepares applications for the best ones. **It never sends an application.** You approve it, apply on the employer's page yourself, and record that you did.
+
+**Software work** (backend, frontend, mobile, data, testing, DevOps and so on) needs no extra setup. **For any other profession**, such as nursing, accounting, teaching, sales or mechanical engineering, do both of these before your first search: [turn on AI](#4-turn-on-ai-optional) and [add the job search service](#add-the-job-search-service).
 
 It runs on your own computer, for one person. If two people want to use it, each needs their own copy.
 
@@ -57,7 +59,8 @@ The app works without AI, but does less:
 
 | | Without AI | With AI |
 |---|---|---|
-| Find and score jobs | Yes, using fixed rules | Yes, and the AI also reads the most promising ones |
+| Find and score software jobs | Yes, using fixed rules | Yes, and the AI also reads the most promising ones |
+| Find and score jobs in other professions | No | Yes |
 | Research and rate companies | No | Yes |
 | Find employers that are not on the built-in list | No | Yes |
 | Tailored resume | No | Yes |
@@ -76,6 +79,16 @@ You need your own API key from [Claude Console](https://platform.claude.com/sett
 Your resume text is sent only to the provider you choose, without your email address and phone number, but with your name.
 
 The key is saved on this computer, and the page only ever shows its last four characters. Anyone who can open the app's files can read it, so tick **Remove the saved key** before you pass the computer on.
+
+### Add the job search service
+
+Adzuna lists jobs of every profession in India. It is optional for software work, and needed for most other work, because the built-in employers are mostly technology companies.
+
+1. Register at [developer.adzuna.com](https://developer.adzuna.com/) with your own account. You get an **application ID** and an **application key**. The free plan is limited and is for personal job search. Read its [terms](https://developer.adzuna.com/docs/terms_of_service).
+2. Open **Settings**, go to **Job search service**, paste both and press **Save job search settings**.
+3. Press **Test the search**. It shows how many jobs Adzuna has across India for each of your job titles. If the numbers are very low, try other titles that employers use.
+
+Adzuna receives your job titles and cities, never your resume. Each search uses your first 6 job titles in your first 3 cities, so put the most important ones first.
 
 ## 5. Run your first search
 
@@ -101,6 +114,10 @@ In the lists, the number in the ring is the overall score. Green means 80 or mor
 
 Recent jobs come first. A posting older than 30 days moves down the list, and further down the older it gets, but its score stays the same. **Old posting** marks jobs posted more than six months ago. Check that the employer is still hiring before you spend time on those.
 
+**Outside software**, a job gets a score only after the AI has read it. Each search reads up to 50 jobs, the newest first, so a long list fills up over several searches. If a job requires a licence, registration or degree that your resume doesn't show, its match is at most 55.
+
+**Jobs by Adzuna** come with only the start of the description. Their match is a rough one, at most 75. To get a proper score and prepare an application, open the posting, copy the whole description and paste it into the app.
+
 Open a job to see which skills you have and which are missing. A score is a guide, so read the job description before you decide.
 
 ## 7. Add jobs from LinkedIn, Naukri and Indeed
@@ -112,7 +129,7 @@ The app doesn't sign in to these sites or read them, because they restrict autom
 1. In your own account on each site, turn on job alerts by email. See the help pages of [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279) and [Naukri](https://www.naukri.com/alert/custom).
 2. When an alert arrives, save the email as an `.eml` file. In Gmail on a computer, open the email, press the three dots and choose **Download message**. Other mail programs often call it **Save as** or **Download**. Outlook's `.msg` files don't work.
 3. In the app, open **Jobs**, press **Add jobs yourself**, open **Import job alerts**, choose one or more files and press **Import**.
-4. Alerts usually leave out the job description, so these jobs appear under **Waiting for a description** without a score. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
+4. Alerts usually leave out the job description, so these jobs appear under **Not scored yet** without a score. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
 
 Jobs you imported before are skipped. If an employer has a public job feed the app can read, the next search looks for the full posting there.
 
@@ -188,6 +205,9 @@ After you change `.env` or get a newer version of the project, run the command f
 | An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |
 | "AI is off" on the Home page | Open **Settings**, tick **Use AI** under **AI** and press **Save AI settings** |
 | **Test connection** fails | "Rejected the credentials" means the key is wrong or was deleted, so paste a new one. If the credit is used up, add credit with the provider |
-| Few or no jobs | On **Jobs**, lower **Minimum match**. Check your cities under **Settings**. Under **Job titles** there, add other titles that employers use for your work. The app covers software jobs in India, and most built-in employers are technology companies |
-| "I could not tell from your resume which jobs to look for" | Open **Settings** and enter your job titles. For work outside software, scores are rough, and most jobs must come from your alert emails |
+| Few or no jobs | On **Jobs**, lower **Minimum match**. Check your cities under **Settings**. Under **Job titles** there, add other titles that employers use for your work. For work outside software, [add the job search service](#add-the-job-search-service) and turn on AI |
+| "I could not tell from your resume which jobs to look for" | Open **Settings** and enter your job titles. For work outside software, turn on AI first, then upload your resume again |
+| Jobs stay under **Not scored yet** | From an alert email: paste the description in. Outside software: AI must be on, and each search reads up to 50 more jobs |
+| **Test the search** says Adzuna rejected the ID or key | Copy both again from your Adzuna account. They are two different values |
+| Adzuna's limit is used up | Wait and search again later. The free plan limits how much you can search |
 | It didn't search this morning | The app and the computer must be on at 08:00 India time. Press **Search now** instead |

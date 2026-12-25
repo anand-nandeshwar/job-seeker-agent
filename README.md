@@ -1,13 +1,14 @@
 # Job Seeker Agent
 
-A private web app that runs on your own computer. It reads your resume, finds software jobs in India that suit it, scores them, prepares applications and tracks them. **It never submits an application.** You approve each one, apply on the employer's page, and record the confirmation.
+A private web app that runs on your own computer. It reads your resume, finds jobs in India that suit it, scores them, prepares applications and tracks them. **It never submits an application.** You approve each one, apply on the employer's page, and record the confirmation.
 
-**New here? Follow the [user guide](docs/USER-GUIDE.md).** It covers installing, your first search and applying, step by step.
+**New here? Follow the [user guide](docs/USER-GUIDE.md).** It covers installing, your first search and applying, step by step. See the [roadmap](docs/ROADMAP.md) for what may come next.
 
 ## What it does
 
 - **Finds jobs** on 35 employers' public job feeds, searches every day, and imports your LinkedIn, Naukri and Indeed job alert emails.
-- **Follows your resume.** It looks for the job titles your resume supports: backend, full-stack, frontend, mobile, data, machine learning, testing or DevOps. You can change the titles.
+- **Searches Adzuna**, which lists jobs of every profession, with your own free key.
+- **Follows your resume.** It looks for the job titles your resume supports. Software roles work without AI. Any other profession needs AI on. You can change the titles.
 - **Scores each job** against your resume, and shows the skills you have and lack.
 - **Prepares applications** for the best matches: resume, cover letter and form answers.
 - **Tracks them** from approval to interview, with follow-up dates and an Excel download.
@@ -39,6 +40,8 @@ To update, stop the app with Ctrl+C, get the new version, and run the two comman
 
 The app works without AI, but with less. Matching then uses fixed rules, and these are unavailable: company research and tiers, finding new employers on the web, and tailored resumes.
 
+For work outside software, AI is needed: it works out the profession, the job titles and what each job asks for.
+
 1. Create an API key in the [Claude Console](https://platform.claude.com/settings/keys) or on the [OpenAI Platform](https://platform.openai.com/api-keys). Both bill you for use, separately from a claude.ai or ChatGPT subscription.
 2. In **Settings**, under **AI**, tick **Use AI**, choose a model and paste the key.
 3. Press **Save AI settings**, then **Test connection**.
@@ -65,7 +68,7 @@ This suits servers and shared setups. Until you first save the AI section in Set
 
 ## Your settings
 
-**Job titles** decide which jobs are collected. They come from your resume, and you can change them on the **Settings** page. A title outside the fields the app knows, such as "Scrum Master", collects jobs whose title contains those words, but its scores are less reliable. After changing titles, press **Search now**. The next search also closes jobs that no longer match, except ones with an application.
+**Job titles** decide which jobs are collected. They come from your resume, and you can change them on the **Settings** page. A title outside software collects jobs whose title contains those words. After changing titles, press **Search now**. The next search also closes jobs that no longer match, except ones with an application.
 
 Enter your cities, salary, notice period and work authorization on the same page. The app comes with none of these. While they are blank, it does not guess: they are left out of the scores, and prepared applications list them as questions for you.
 
@@ -83,6 +86,7 @@ Saving the page scores your jobs again and updates the answers in applications t
 | `AGENT_DATA_DIR` | Where data is kept. Use an absolute path, or one that starts with `./` |
 | `SERVER_PORT` | Default 8080 |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Use PostgreSQL instead of the built-in database |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Adzuna credentials, used before those saved in the app |
 
 ### Docker with PostgreSQL
 
@@ -99,6 +103,7 @@ Open http://127.0.0.1:8080 and sign in as `agent` with the `AGENT_UI_PASSWORD` y
 | Source | How |
 |---|---|
 | Employers on Greenhouse, Lever, Ashby or SmartRecruiters | Read automatically from the public job feeds. 35 employers are included, and you can add more |
+| Adzuna | Searched through its API, once you add your own ID and key in **Settings**. The first 6 job titles in the first 3 cities, up to 50 results each. Only the start of each description is available. Its [terms](https://developer.adzuna.com/docs/terms_of_service) allow personal job search, and ask for a commercial licence for other uses |
 | LinkedIn, Naukri and Indeed | Not read, because they restrict automated access. You import the job alert emails they send to your own account (`.eml`), or a job list (`.json`) |
 | Any portal | The app gives you search links, and you paste in a job you like |
 | Other company career pages | Listed as not searched, with a link |
@@ -117,8 +122,11 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 
 - Scores are calculated in code, not by the AI. The AI only supplies evidence, and its quotes are checked against the resume and the job description.
 - The overall score is 40% resume match, 30% company quality, 15% salary, 10% career growth and 5% location.
-- The match score is weighted for the field your resume belongs to. Testing skills count most for a tester, for example.
-- A job without a description gets no score, and no application can be prepared for it.
+- The match score is weighted for the field your resume belongs to. Testing skills count most for a tester, for example. Outside software, professional skills count 60%, licences and qualifications 20%, and experience and leadership 20%.
+- Outside software, only jobs that the AI has read get a score.
+- A required licence, registration or degree that the resume does not show limits the match to 55.
+- A job from Adzuna has only the start of its description, so its match is rough and at most 75, and no application can be prepared until you paste in the full text.
+- A job without any description gets no score, and no application can be prepared for it.
 - Something unknown, such as salary, is left out of the score and disclosed. The coverage percentage shows how much of the score rests on known facts.
 - Older postings move down the lists after 30, 90 and 180 days, but their scores stay the same. Jobs posted more than 180 days ago are marked **Old posting**.
 - A company rating needs a source page. Without one it stays "Unknown".
@@ -136,9 +144,9 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 
 Everything is stored in `data/`, which git ignores. With Docker, it is in the two Docker volumes instead, and `docker compose down -v` deletes it for good.
 
-It holds your resume, salary details and any API key you saved. The key is not encrypted, and the page shows only its last four characters. Protect these files, and remove the key in **Settings** before you pass the computer on.
+It holds your resume, salary details and any keys you saved. Keys are not encrypted, and the pages show only their last four characters. Protect these files, and remove the keys in **Settings** before you pass the computer on.
 
-With AI on, your resume text and the job descriptions go to the provider you chose, Claude or OpenAI. Your email address and phone number are removed first; your name is not. Job sites receive only requests for their public listings.
+With AI on, your resume text and the job descriptions go to the provider you chose, Claude or OpenAI. Your email address and phone number are removed first; your name is not. Adzuna receives your job titles and cities. Other job sites receive only requests for their public listings.
 
 ## Develop
 
@@ -146,13 +154,13 @@ With AI on, your resume text and the job descriptions go to the provider you cho
 mvn verify
 ```
 
-The tests use a made-up resume and local stand-ins for the job feeds, the Claude API and the OpenAI API, so they need no key and cost nothing.
+The tests use a made-up resume and local stand-ins for the job feeds, Adzuna, the Claude API and the OpenAI API, so they need no key and cost nothing.
 
 | Package | Role |
 |---|---|
 | `resume` | Reads the resume; builds the profile, skills and suggested titles |
 | `company` | Company list, research and tiers |
-| `job` | Job feeds, alert email and job list import, cleaning, duplicates |
+| `job` | Job feeds, Adzuna, alert email and job list import, cleaning, duplicates |
 | `match` | Requirement analysis and scores |
 | `application` | Packages, approval, tracking |
 | `search` | The 19-step search and the daily schedule |

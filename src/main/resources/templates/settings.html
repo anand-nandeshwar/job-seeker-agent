@@ -30,8 +30,27 @@
 <p class="hint">Saving scores your jobs again and updates applications that still wait for approval. Applications you already approved stay as they are.</p>
 </form>
 
+<h2 id="job-search">Job search service <span class="badge" th:classappend="${jobSearch.on} ? 'good' : ''" th:text="${jobSearch.on} ? 'On' : 'Off'"></span></h2>
+<p class="muted">Optional, and needed for most work outside software. Adzuna lists jobs of every profession. Each person uses their own free key. Your job titles and cities are sent to Adzuna, never your resume.</p>
+<p class="notice good" role="status" th:if="${jobSearchMessage}" th:text="${jobSearchMessage}"></p>
+<p class="notice bad" role="alert" th:if="${jobSearchError}" th:text="${jobSearchError}"></p>
+<form th:action="@{/settings/job-search}" method="post" autocomplete="off">
+<div class="grid">
+<section class="card"><h2>Adzuna</h2>
+  <p class="sm" th:if="${jobSearch.fromEnvironment}">Set by the environment variables <b>ADZUNA_APP_ID</b> and <b>ADZUNA_APP_KEY</b>. Those are used, even if you save others here.</p>
+  <p class="sm" th:if="${jobSearch.savedEnding}">Saved. The key ends in <b th:text="${jobSearch.savedEnding}"></b>.</p>
+  <label for="adzunaId">Application ID</label><input id="adzunaId" name="adzunaId" th:value="${jobSearch.id}" autocomplete="off" spellcheck="false" maxlength="64">
+  <label for="adzunaKey" th:text="${jobSearch.savedEnding} ? 'Replace the key with' : 'Application key'"></label><input id="adzunaKey" name="adzunaKey" type="password" autocomplete="off" spellcheck="false" maxlength="128">
+  <p class="hint">Register at <a href="https://developer.adzuna.com/" target="_blank" rel="noopener noreferrer">developer.adzuna.com</a> to get both. The key is saved on this computer, unencrypted.</p>
+  <label class="check" th:if="${jobSearch.savedEnding}"><input type="checkbox" name="remove" value="true">Remove the saved ID and key</label>
+</section>
+</div>
+<button>Save job search settings</button>
+</form>
+<form th:if="${jobSearch.on}" th:action="@{/settings/job-search/test}" method="post"><button class="plain">Test the search</button><p class="hint">Counts the jobs for your job titles. This can take a few seconds.</p></form>
+
 <h2 id="ai">AI <span class="badge" th:classappend="${ai.on} ? 'good' : ''" th:text="${ai.on} ? 'On' : 'Off'"></span></h2>
-<p class="muted">Optional. With AI on, the app also researches companies, looks for more employers and tailors your resume. Your resume text and job descriptions then go to the provider you choose, without your email address and phone number. The provider bills you for each use.</p>
+<p class="muted">Optional for software work, and needed for any other profession. With AI on, the app also researches companies, looks for more employers and tailors your resume. Your resume text and job descriptions then go to the provider you choose, without your email address and phone number. The provider bills you for each use.</p>
 <p class="notice good" role="status" th:if="${aiMessage}" th:text="${aiMessage}"></p>
 <p class="notice bad" role="alert" th:if="${aiError}" th:text="${aiError}"></p>
 <form th:action="@{/settings/ai}" method="post" autocomplete="off">

@@ -23,6 +23,8 @@ public class JobTargets {
     private static final int MARGIN = 15;
     /** Below this even the best suggestion says nothing about the resume. */
     private static final int WEAKEST = 30;
+    /** Outside software every title is a separate search, so the list stays short. */
+    private static final int MOST_GENERAL_TITLES = 8;
     private static final Set<String> LEVELS = Set.of("senior", "sr", "junior", "jr", "lead", "staff", "principal", "associate", "i", "ii", "iii", "iv", "and", "or", "of", "the", "in");
     private static final Set<String> ROLES = Set.of("engineer", "engineers", "engineering", "developer", "developers", "programmer", "sde");
     private static final String ROLE = "engineer";
@@ -84,12 +86,17 @@ public class JobTargets {
 
     /** For scoring one profile. */
     public Targets of(CandidateProfile profile) {
-        return of(profile, recommender.byRules(profile));
+        return resumes != null ? current() : of(profile, recommender.byRules(profile));
     }
 
-    private Targets of(CandidateProfile profile, List<RoleRecommendation> suggestions) {
-        JobField own = ownField(recommender.byRules(profile));
+    Targets of(CandidateProfile profile, List<RoleRecommendation> suggestions) {
         List<String> chosen = user.current().jobTitles();
+        if (Boolean.FALSE.equals(profile.software())) {
+            // "Quality Engineer" on a mechanical engineer's resume is not a software tester, so the titles count as words only.
+            List<String> titles = chosen.isEmpty() ? suggested(suggestions).stream().limit(MOST_GENERAL_TITLES).toList() : chosen;
+            return new Targets(titles, EnumSet.noneOf(JobField.class), JobField.GENERAL, titles.stream().map(JobTargets::words).filter(w -> !w.isEmpty()).toList());
+        }
+        JobField own = ownField(recommender.byRules(profile));
         return chosen.isEmpty() ? of(suggested(suggestions), false, own) : of(chosen, true, own);
     }
 
@@ -109,7 +116,8 @@ public class JobTargets {
                 custom.add(words);
             }
         }
-        JobField main = own != null && (inOrder.isEmpty() || fields.contains(own)) ? own : inOrder.isEmpty() ? JobField.BACKEND : inOrder.getFirst();
+        JobField main = own != null && (inOrder.isEmpty() || fields.contains(own)) ? own
+                : !inOrder.isEmpty() ? inOrder.getFirst() : fields.isEmpty() && !custom.isEmpty() ? JobField.GENERAL : JobField.BACKEND;
         return new Targets(titles, fields, main, custom);
     }
 
@@ -129,6 +137,12 @@ public class JobTargets {
         List<Set<JobField>> close = roles.stream().filter(r -> r.matchPercent() >= best - MARGIN).map(r -> JobField.of(r.title())).filter(f -> !f.isEmpty()).toList();
         if (close.stream().anyMatch(f -> f.contains(JobField.BACKEND))) return JobField.BACKEND;
         return close.isEmpty() ? null : close.getFirst().iterator().next();
+    }
+
+    /** What to type into a job search: the title without its level, which postings word differently. */
+    public static String searchWords(String title) {
+        String plain = Arrays.stream(title.strip().split("[\\s,/()]+")).filter(w -> !LEVELS.contains(w.toLowerCase(java.util.Locale.ROOT))).collect(Collectors.joining(" "));
+        return plain.isBlank() ? title.strip() : plain;
     }
 
     private static Set<String> words(String title) {
