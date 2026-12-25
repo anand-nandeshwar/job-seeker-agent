@@ -2,13 +2,14 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Reports')}"></head>
 <body>
-<th:block th:replace="~{layout :: nav}"></th:block>
+<th:block th:replace="~{layout :: nav('reports')}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
 <h1>Search reports</h1>
-<p th:if="${#lists.isEmpty(runs)}">No searches yet.</p>
-<table th:unless="${#lists.isEmpty(runs)}"><thead><tr><th>Started</th><th>Kind</th><th>Status</th><th class="n">New jobs</th><th>Report</th></tr></thead>
-<tr th:each="r : ${runs}"><td th:text="${@view.time(r.startedAt)}"></td><td th:text="${@view.words(r.triggerType)}"></td><td th:text="${@view.words(r.status)}"></td><td class="n" th:text="${r.stats()?.added()}"></td><td><a th:if="${r.reportMarkdown}" th:href="@{/reports/{id}(id=${r.id})}">Read</a></td></tr></table>
+<p class="lead">Every search writes a report: what was found, what to do next, and what was not covered.</p>
+<section class="card empty" th:if="${#lists.isEmpty(runs)}"><h2>No searches yet</h2><p><a href="/">Start a search on the Home page</a>.</p></section>
+<div class="card scroll" th:unless="${#lists.isEmpty(runs)}"><table><thead><tr><th>Started</th><th>Kind</th><th>Status</th><th class="n">New jobs</th><th>Report</th></tr></thead>
+<tr th:each="r : ${runs}"><td th:text="${@view.time(r.startedAt)}"></td><td th:text="${@view.words(r.triggerType)}"></td><td><span class="badge" th:classappend="${@view.runTone(r.status)}" th:text="${@view.words(r.status)}"></span></td><td class="n" th:text="${r.stats()?.added()}"></td><td><a th:if="${r.reportMarkdown}" th:href="@{/reports/{id}(id=${r.id})}">Read</a></td></tr></table></div>
 </main>
 </body>
 </html>

@@ -84,7 +84,7 @@ The first start downloads what it needs and can take several minutes. Then open 
 
 ## 5. Run your first search
 
-1. On **Home**, under **1. Resume**, choose your resume and press **Upload**. PDF, DOC, DOCX and TXT files work.
+1. On **Home**, under **Resume**, choose your resume and press **Upload**. PDF, DOC, DOCX and TXT files work.
 2. Check the **Profile** page. It shows the skills it found and the job titles that suit you. If something is missing, add it to your resume and upload it again.
 3. Optional: on **Companies**, upload a list or type the names of companies to search first.
 4. Back on **Home**, press **Search now**. A search takes a few minutes, and longer with AI on.
@@ -101,6 +101,8 @@ The app then searches again every day at 08:00 India time, if it is running.
 | **45% known** | How much of the overall score rests on known facts. A low number means that a lot is unknown, such as the salary |
 | **Tier** | How good the company is, from Tier 1 (best) to Tier 4. "Not verified" means it has not been researched |
 
+In the lists, the number in the ring is the overall score. Green means 80 or more, amber 60 to 79, and grey below 60. A question mark means there is no score yet.
+
 Open a job to see which skills you have and which are missing. A score is a guide, so read the job description before you decide.
 
 ## 7. Add jobs from LinkedIn, Naukri and Indeed
@@ -111,7 +113,7 @@ The app doesn't sign in to these sites or read them, because they restrict autom
 
 1. In your own account on each site, turn on job alerts by email. See the help pages of [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279) and [Naukri](https://www.naukri.com/alert/custom).
 2. When an alert arrives, save the email as an `.eml` file. In Gmail on a computer, open the email, press the three dots and choose **Download message**. Other mail programs often call it **Save as** or **Download**. Outlook's `.msg` files don't work.
-3. In the app, open **Jobs**, go to **Import job alerts**, choose one or more files and press **Import**.
+3. In the app, open **Jobs**, press **Add jobs yourself**, open **Import job alerts**, choose one or more files and press **Import**.
 4. Alerts usually leave out the job description, so these jobs appear under **Waiting for a description** without a score. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
 
 Jobs you imported before are skipped. If an employer has a public job feed the app can read, the next search looks for the full posting there.
@@ -131,13 +133,15 @@ Jobs with a full description are scored at once. They are marked **Not verified*
 
 ### Paste one job
 
-1. Open **Jobs** and go to **Add a job from a portal**.
+1. Open **Jobs**, press **Add jobs yourself** and open **Add a job from a portal**.
 2. Fill in the company, title, location and link, and paste the full job description.
 3. Press **Add and score**.
 
 ## 8. Apply
 
 After a search, the app prepares up to five applications for jobs with a match of 80 or more. It skips jobs you imported or pasted in, and postings older than six months. For those and any other job, open it and press **Prepare application**.
+
+The number beside **Applications** in the menu shows how many are waiting for you.
 
 1. Open **Applications** and choose one marked **Approval pending**.
 2. Read the resume, cover letter and form answers. Anything marked **You must answer this** is for you to answer on the employer's form.

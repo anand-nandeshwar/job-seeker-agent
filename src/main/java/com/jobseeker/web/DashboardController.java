@@ -89,6 +89,12 @@ public class DashboardController {
         return ai.enabled();
     }
 
+    /** Shown as a number next to "Applications" on every page. */
+    @ModelAttribute("waiting")
+    long waiting() {
+        return applications.all().stream().filter(a -> a.getStatus() == ApplicationStatus.APPROVAL_PENDING || a.getStatus() == ApplicationStatus.READY_TO_APPLY).count();
+    }
+
     @GetMapping("/login")
     String login() {
         return "login";
@@ -100,9 +106,10 @@ public class DashboardController {
         List<JobApplication> apps = applications.all();
         model.addAttribute("resume", resumes.active().orElse(null));
         model.addAttribute("run", search.latest().orElse(null));
-        model.addAttribute("top", ranked.stream().limit(10).toList());
+        model.addAttribute("top", ranked.stream().limit(8).toList());
         model.addAttribute("relevant", ranked.stream().filter(j -> j.getMatchScore() >= SearchService.RELEVANT).count());
         model.addAttribute("open", jobs.findLive().size());
+        model.addAttribute("ready", apps.stream().filter(a -> a.getStatus() == ApplicationStatus.READY_TO_APPLY).count());
         model.addAttribute("pending", apps.stream().filter(a -> a.getStatus() == ApplicationStatus.APPROVAL_PENDING).count());
         model.addAttribute("applied", apps.stream().filter(a -> a.getAppliedAt() != null).count());
         model.addAttribute("listed", companyRepository.findByPriorityTrue().size());
