@@ -171,16 +171,19 @@ public class DashboardController {
                 @RequestParam(required = false) Integer tier, @RequestParam(defaultValue = "0") int days, Model model) {
         String needle = q.toLowerCase(Locale.ROOT).strip();
         java.time.Instant since = java.time.Instant.now().minus(java.time.Duration.ofDays(days));
-        List<JobPosting> list = ranked().stream()
-                .filter(j -> j.getMatchScore() >= minMatch)
-                .filter(j -> tier == null || tier.equals(j.getCompany().getTier()))
-                .filter(j -> days <= 0 || j.getPostedAt() != null && j.getPostedAt().isAfter(since))
-                .filter(j -> needle.isEmpty() || (j.getTitle() + " " + j.getCompany().getName() + " " + j.getLocation()).toLowerCase(Locale.ROOT).contains(needle))
-                .toList();
+        // The same search, tier and age filters apply to every section. A minimum match would hide a job the user just added.
+        java.util.function.Predicate<JobPosting> wanted = j -> (tier == null || tier.equals(j.getCompany().getTier()))
+                && (days <= 0 || j.getPostedAt() != null && j.getPostedAt().isAfter(since))
+                && (needle.isEmpty() || (j.getTitle() + " " + j.getCompany().getName() + " " + j.getLocation()).toLowerCase(Locale.ROOT).contains(needle));
+        List<JobPosting> list = ranked().stream().filter(j -> !j.fromAlerts() && !j.addedByHand())
+                .filter(j -> j.getMatchScore() >= minMatch).filter(wanted).toList();
+        List<JobPosting> live = jobs.findLive().stream()
+                .sorted(Comparator.comparing(JobPosting::getFirstSeenAt).reversed()).toList();
         model.addAttribute("total", list.size());
         model.addAttribute("jobs", list.stream().limit(200).toList());
-        model.addAttribute("bare", jobs.findLive().stream().filter(j -> j.getOverallScore() == null)
-                .sorted(Comparator.comparing(JobPosting::getFirstSeenAt).reversed()).limit(100).toList());
+        model.addAttribute("bare", live.stream().filter(j -> j.getOverallScore() == null && !j.fromAlerts() && !j.addedByHand()).limit(100).toList());
+        addSection(model, "alert", live.stream().filter(JobPosting::fromAlerts).filter(wanted).toList());
+        addSection(model, "hand", live.stream().filter(JobPosting::addedByHand).filter(wanted).toList());
         model.addAttribute("minMatch", minMatch);
         model.addAttribute("q", q);
         model.addAttribute("tier", tier);
@@ -221,7 +224,7 @@ public class DashboardController {
         if (total.seen() == 0) throw new UserFacingException("I found no jobs in this file. Is it a job alert email from LinkedIn, Naukri or Indeed?");
         long bare = total.added().stream().filter(j -> !j.isDescriptionComplete()).count();
         flash.addFlashAttribute("message", "Jobs added: " + total.added().size() + "."
-                + (bare > 0 ? " Without a description: " + bare + ", see \"Waiting for a description\" below." : "")
+                + (bare > 0 ? " Without a description: " + bare + ", see \"From your job alert emails\" below." : "")
                 + (total.known() > 0 ? " Already on file: " + total.known() + "." : "")
                 + (total.unsuitable() > 0 ? " Left out because the title or place does not suit this search: " + total.unsuitable() + "." : "")
                 + (total.unreadable() > 0 ? " Could not be read: " + total.unreadable() + "." : ""));
@@ -452,6 +455,13 @@ public class DashboardController {
 
     private SearchRun run(UUID id) {
         return runs.findById(id).filter(r -> r.getReportMarkdown() != null).orElseThrow(() -> new UserFacingException("There is no report for this run."));
+    }
+
+    /** One section of the user's own jobs: those with a score, best first, then those still waiting for one. */
+    private void addSection(Model model, String name, List<JobPosting> found) {
+        model.addAttribute(name + "Count", found.size());
+        model.addAttribute(name + "Scored", found.stream().filter(j -> j.getOverallScore() != null).sorted(ranking.bestFirst()).toList());
+        model.addAttribute(name + "Waiting", found.stream().filter(j -> j.getOverallScore() == null).toList());
     }
 
     private List<JobPosting> ranked() {

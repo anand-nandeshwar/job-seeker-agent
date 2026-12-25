@@ -5,40 +5,61 @@
 <th:block th:replace="~{layout :: nav('jobs')}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
-<div class="head"><div><h1>Jobs</h1><p class="lead"><span th:text="${total}"></span> <span th:text="${total == 1 ? 'job' : 'jobs'}"></span>. Best first, with older postings lower<span th:if="${total > 200}">. Showing 200</span>.</p></div><a class="button plain" href="#add">Add jobs yourself</a></div>
+<div class="head"><div><h1>Jobs</h1><p class="lead"><span th:text="${total}"></span> <span th:text="${total == 1 ? 'job' : 'jobs'}"></span>. Best first, with older postings lower<span th:if="${total > 200}">. Showing 200</span>.</p></div><a class="button plain" href="#add">Add a job</a></div>
+<p class="muted sm">Go to: <a href="#from-alerts">From your job alert emails (<span th:text="${alertCount}"></span>)</a> · <a href="#added-by-you">Added by you (<span th:text="${handCount}"></span>)</a></p>
 <form class="card filter" method="get">
   <div><label for="q">Search</label><input id="q" name="q" type="search" th:value="${q}" placeholder="Title, company or city"></div>
   <div><label for="m">Minimum match</label><input id="m" name="minMatch" type="number" min="0" max="100" th:value="${minMatch}"></div>
   <div><label for="t">Tier</label><select id="t" name="tier"><option value="">Any</option><option th:each="n : ${#numbers.sequence(1,4)}" th:value="${n}" th:text="'Tier ' + ${n}" th:selected="${n == tier}"></option></select></div>
   <div><label for="d">Posted within</label><select id="d" name="days"><option value="0">Any time</option><option value="1" th:selected="${days == 1}">24 hours</option><option value="3" th:selected="${days == 3}">3 days</option><option value="7" th:selected="${days == 7}">7 days</option><option value="15" th:selected="${days == 15}">15 days</option><option value="30" th:selected="${days == 30}">30 days</option></select></div>
-  <button>Filter</button>
+  <button>Show matching jobs</button>
 </form>
+<h2>Found by search</h2>
 <section th:unless="${#lists.isEmpty(jobs)}" th:insert="~{layout :: joblist(${jobs})}"></section>
 <section class="card empty" th:if="${#lists.isEmpty(jobs)}"><h2>No jobs to show</h2><p>Lower the minimum match or clear the other filters. If you haven't searched yet, <a href="/">start on the Home page</a>.</p></section>
 <section id="waiting" th:unless="${#lists.isEmpty(bare)}">
   <h2>Not scored yet</h2>
   <p class="muted">Jobs from alert emails come without a description: open one that interests you and paste it in. Outside software, AI has to read a job before it gets a score, and each search reads some more of them.<span th:unless="${aiOn}"> AI is off. <a href="/settings#ai">Turn it on in Settings</a>.</span></p>
-  <div class="card list"><article class="item" th:each="j : ${bare}"><span th:replace="~{layout :: ring(null, 'Score', '')}"></span><div><a class="t" th:href="@{/jobs/{id}(id=${j.id})}" th:text="${j.title}"></a><p><b th:text="${j.company.name}"></b></p><div class="meta"><span th:text="${j.location} ?: 'Location not stated'"></span></div></div><div class="r" th:text="${j.sourceLabel()}"></div></article></div>
+  <th:block th:replace="~{:: waitinglist(${bare})}"></th:block>
+</section>
+<section id="from-alerts">
+  <h2>From your job alert emails (<span th:text="${alertCount}"></span>)</h2>
+  <p class="muted">Jobs you uploaded from LinkedIn, Naukri, Indeed or a job list. Every one is shown, whatever its match. Alerts usually have no description: open a job and paste it in to get a score.</p>
+  <section th:unless="${#lists.isEmpty(alertScored)}" th:insert="~{layout :: joblist(${alertScored})}"></section>
+  <th:block th:unless="${#lists.isEmpty(alertWaiting)}"><th:block th:replace="~{:: waitinglist(${alertWaiting})}"></th:block></th:block>
+  <p class="card muted" th:if="${alertCount == 0}">Nothing here. Use "Upload job alert emails" below, or clear the filters.</p>
+</section>
+<section id="added-by-you">
+  <h2>Added by you (<span th:text="${handCount}"></span>)</h2>
+  <p class="muted">Jobs you pasted in one at a time.</p>
+  <section th:unless="${#lists.isEmpty(handScored)}" th:insert="~{layout :: joblist(${handScored})}"></section>
+  <th:block th:unless="${#lists.isEmpty(handWaiting)}"><th:block th:replace="~{:: waitinglist(${handWaiting})}"></th:block></th:block>
+  <p class="card muted" th:if="${handCount == 0}">Nothing here. Use "Paste one job from any website" below, or clear the filters.</p>
 </section>
 <section id="add">
-<h2>Add jobs yourself</h2>
+<h2>Add a job</h2>
 <p class="muted">I do not read LinkedIn, Naukri and similar portals myself. Bring jobs from there in one of these two ways.</p>
 <details class="card">
-  <summary>Import job alerts</summary>
+  <summary>Upload job alert emails</summary>
   <div><p>Upload the job alert emails they send you, saved as .eml files, or a job list saved as a .json file. The user guide explains both.</p>
-  <form th:action="@{/jobs/import}" method="post" enctype="multipart/form-data"><label for="files">One or more .eml or .json files</label><input id="files" type="file" name="files" accept=".eml,.json" multiple required><button>Import</button></form></div>
+  <form th:action="@{/jobs/import}" method="post" enctype="multipart/form-data"><label for="files">One or more .eml or .json files</label><input id="files" type="file" name="files" accept=".eml,.json" multiple required><button>Upload and add jobs</button></form>
+  <details class="info"><summary aria-label="What does uploading do?" title="What does uploading do?">i</summary><p>LinkedIn, Naukri and Indeed email you new jobs. Save those emails as files and upload them here. Each job in them is added under "From your job alert emails", so you keep them all in one place.</p></details></div>
 </details>
 <details class="card">
-  <summary>Add a job from a portal</summary>
+  <summary>Paste one job from any website</summary>
   <div><p>Paste any job here and I score it like the others.</p>
   <form th:action="@{/jobs}" method="post">
     <div class="row"><div><label for="c">Company</label><input id="c" name="company" required></div><div><label for="ti">Job title</label><input id="ti" name="title" required></div><div><label for="l">Location</label><input id="l" name="location"></div></div>
     <label for="u">Link</label><input id="u" name="url" type="url" placeholder="https://" required>
     <label for="de">Job description</label><textarea id="de" name="description" required></textarea>
-    <button>Add and score</button>
-  </form></div>
+    <button>Save job and check my match</button>
+  </form>
+  <details class="info"><summary aria-label="What does saving do?" title="What does saving do?">i</summary><p>Use this for a job you found anywhere. The app saves it under "Added by you", compares it with your resume and shows how well you match. It does not apply for the job.</p></details></div>
 </details>
 </section>
 </main>
+<th:block th:fragment="waitinglist(list)">
+  <div class="card list"><article class="item" th:each="j : ${list}"><span th:replace="~{layout :: ring(null, 'Score', '')}"></span><div><a class="t" th:href="@{/jobs/{id}(id=${j.id})}" th:text="${j.title}"></a><p><b th:text="${j.company.name}"></b></p><div class="meta"><span th:text="${j.location} ?: 'Location not stated'"></span></div></div><div class="r"><span th:text="${j.sourceLabel()}"></span><br><span th:text="${@view.posted(j.postedAt)}"></span><th:block th:if="${j.postedAt == null}"><br><span th:text="'Added ' + ${@view.date(j.firstSeenAt)}"></span></th:block><th:block th:if="${@view.old(j.postedAt)}"><br><span class="badge warn">Old posting</span></th:block></div></article></div>
+</th:block>
 </body>
 </html>

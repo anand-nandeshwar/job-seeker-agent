@@ -244,7 +244,8 @@ class AgentFlowTest {
         assertThat(bare.getMatchScore()).isNull();
         assertThat(jobs.findBySourceAndExternalId("LINKEDIN", "4012345679")).isEmpty();
         assertThatThrownBy(() -> applications.prepare(bare.getId(), "me")).isInstanceOf(UserFacingException.class).hasMessageContaining("description");
-        mvc.perform(get("/jobs").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.containsString("Not scored yet")));
+        mvc.perform(get("/jobs").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.allOf(org.hamcrest.Matchers.containsString("From your job alert emails (<span>1</span>)"),
+                org.hamcrest.Matchers.containsString(bare.getId().toString()))));
         mvc.perform(get("/jobs/" + bare.getId()).with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.containsString("Save and score")));
         scoring.rescoreAll(resumes.requireActive());
         assertThat(jobs.findById(bare.getId()).orElseThrow().getMatchScore()).isNull();

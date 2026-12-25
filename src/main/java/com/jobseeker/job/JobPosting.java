@@ -83,6 +83,19 @@ public class JobPosting {
         return Json.read(scoreJson, ScoreCard.class);
     }
 
+    /** Imported by the user from an alert email or a job list. */
+    public boolean fromAlerts() {
+        return switch (source) {
+            case "LINKEDIN", "NAUKRI", "INDEED", "OTHER" -> true;
+            default -> false;
+        };
+    }
+
+    /** Pasted in by the user, one job at a time. */
+    public boolean addedByHand() {
+        return "MANUAL".equals(source);
+    }
+
     public String sourceLabel() {
         return switch (source) {
             case "WEB" -> "Web search";
