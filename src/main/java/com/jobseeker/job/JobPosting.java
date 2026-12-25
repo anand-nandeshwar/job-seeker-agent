@@ -70,6 +70,11 @@ public class JobPosting {
     private String reportedState;
     private Instant firstReportedAt;
 
+    /** Whether the description on file is only the start of the real one. Enough for a rough score, never for an application. */
+    public boolean isExcerpt() {
+        return !descriptionComplete && AdzunaClient.SOURCE.equals(source);
+    }
+
     public JobAnalysis analysis() {
         return Json.read(analysisJson, JobAnalysis.class);
     }
@@ -81,6 +86,7 @@ public class JobPosting {
     public String sourceLabel() {
         return switch (source) {
             case "WEB" -> "Web search";
+            case AdzunaClient.SOURCE -> "Adzuna";
             case "MANUAL" -> "Added by you";
             case "LINKEDIN", "NAUKRI", "INDEED", "OTHER" -> PortalFileReader.Portal.valueOf(source).label + ", imported by you";
             default -> company.getName() + " careers (" + BoardProvider.valueOf(source).label + ")";

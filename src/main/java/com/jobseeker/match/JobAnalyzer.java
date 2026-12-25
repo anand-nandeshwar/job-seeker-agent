@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -34,7 +35,7 @@ public class JobAnalyzer {
                         List<String> responsibilities, List<String> architectureResponsibilities, List<String> domains,
                         WorkNature workNature, List<String> risks) {}
 
-    public record DraftRequirement(List<String> anyOf, SkillCategory category, boolean mandatory, String quote) {}
+    public record DraftRequirement(List<String> anyOf, SkillCategory category, boolean mandatory, String quote, Optional<String> coveredBy) {}
 
     private final AiClient ai;
     private final SkillCatalog catalog;
@@ -46,23 +47,36 @@ public class JobAnalyzer {
 
     /** @throws com.jobseeker.ai.AiUnavailableException when the model gives no usable answer */
     public JobAnalysis withAi(JobPosting job) {
+        return withAi(job, Set.of());
+    }
+
+    /**
+     * @param known skills, licences and degrees from the resume, which the AI may name as covering a requirement. Needed outside
+     *              software, where no list says that two names mean the same thing.
+     */
+    public JobAnalysis withAi(JobPosting job, Set<String> known) {
         Draft d = ai.structured("""
                 Extract the hiring requirements of a job posting. One entry per requirement; when any of several skills will do,
                 list them together in anyOf. mandatory is true only for must-haves; preferred or nice-to-have items are false.
                 Use short, common skill names. category: BACKEND = languages and backend basics; SPRING_MICROSERVICES = Spring, APIs,
                 microservices; ARCHITECTURE; DATA_MESSAGING; CLOUD_DEVOPS; SECURITY; LEADERSHIP; FRONTEND; MOBILE; DATA_ENGINEERING; DATA_SCIENCE;
-                TESTING = software testing beyond unit tests; OTHER = generative AI, everything else.
+                TESTING = software testing beyond unit tests; PROFESSIONAL = skills outside software; QUALIFICATION = licences,
+                registrations, certificates and degrees; OTHER = generative AI, everything else.
+                coveredBy: when an entry of candidate-skills clearly satisfies the requirement, that entry copied exactly. A related
+                but different skill, or a lower licence or degree, does not satisfy it. Otherwise leave it empty.
                 Copy the sentence that states each requirement into quote. Ignore benefits, company history and legal text.
                 risks lists concrete concerns visible in the posting, such as vague duties, shift work or contract terms.
-                """, AiClient.untrusted("job-posting", job.getTitle() + "\n" + job.getDescription()), Draft.class);
+                """, AiClient.untrusted("job-posting", job.getTitle() + "\n" + job.getDescription())
+                + (known.isEmpty() ? "" : AiClient.untrusted("candidate-skills", String.join("\n", known))), Draft.class);
         List<Requirement> reqs = d.requirements().stream()
                 .filter(r -> !r.anyOf().isEmpty() && Texts.containsQuote(job.getDescription(), r.quote()))
                 .map(r -> {
                     List<String> names = r.anyOf().stream().map(catalog::canonical).distinct().toList();
-                    return new Requirement(names, catalog.categoryOf(names.getFirst(), r.category()), r.mandatory(), r.quote());
+                    return new Requirement(names, catalog.categoryOf(names.getFirst(), r.category()), r.mandatory(), r.quote(),
+                            r.coveredBy().map(String::strip).filter(known::contains).orElse(null));
                 }).toList();
         return new JobAnalysis(merge(reqs), d.minYears().orElse(null), d.maxYears().orElse(null), d.responsibilities(),
-                d.architectureResponsibilities(), d.domains(), d.workNature(), d.risks());
+                d.architectureResponsibilities(), d.domains(), d.workNature(), d.risks(), readFor(known));
     }
 
     public JobAnalysis byRules(String description) {
@@ -109,7 +123,11 @@ public class JobAnalyzer {
             min = null;
             max = null;
         }
-        return new JobAnalysis(merge(all), min, max, dutyLines, List.of(), List.of(), WorkNature.UNCLEAR, List.of());
+        return new JobAnalysis(merge(all), min, max, dutyLines, List.of(), List.of(), WorkNature.UNCLEAR, List.of(), null);
+    }
+
+    static String readFor(Set<String> known) {
+        return known.isEmpty() ? null : Texts.sha256(String.join("\n", new java.util.TreeSet<>(known))).substring(0, 16);
     }
 
     private static Part heading(String line) {

@@ -37,7 +37,7 @@ class ResumeProfilerTest {
 
     @Test
     void dropsClaimsWhoseQuoteIsNotInTheResume() {
-        Draft draft = new Draft("Lead", Optional.of(10.0), List.of(
+        Draft draft = new Draft("Lead", true, Optional.of(10.0), List.of(
                 new DraftSkill("Kafka", SkillCategory.DATA_MESSAGING, SkillLevel.STRONG, "Designed microservices with Kafka for event-driven provisioning", "Experience"),
                 new DraftSkill("Rust", SkillCategory.BACKEND, SkillLevel.EXPERT, "Wrote a Rust kernel module", "Experience")),
                 List.of(new DraftJob("Example Security Pvt Ltd", "Technical Lead", "2019 - Present", List.of()),

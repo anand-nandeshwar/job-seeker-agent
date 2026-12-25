@@ -11,10 +11,18 @@ public record JobAnalysis(
         List<String> architectureResponsibilities,
         List<String> domains,
         WorkNature workNature,
-        List<String> risks) {
+        List<String> risks,
+        /** Which resume skills coveredBy refers to; null when the reading did not look at the resume. */
+        String readFor) {
 
     /** Satisfied by any one of the listed skills. */
-    public record Requirement(List<String> anyOf, SkillCategory category, boolean mandatory, String quote) {
+    public record Requirement(List<String> anyOf, SkillCategory category, boolean mandatory, String quote,
+                              /** The resume's own name for a skill or licence that meets this, or null. */
+                              String coveredBy) {
+        public Requirement(List<String> anyOf, SkillCategory category, boolean mandatory, String quote) {
+            this(anyOf, category, mandatory, quote, null);
+        }
+
         public String label() {
             return String.join(" or ", anyOf);
         }

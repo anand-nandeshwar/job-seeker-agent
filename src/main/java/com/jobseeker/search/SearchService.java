@@ -15,6 +15,7 @@ import com.jobseeker.company.CompanyResearcher;
 import com.jobseeker.company.CompanyService;
 import com.jobseeker.config.AgentProperties;
 import com.jobseeker.config.UserPreferences;
+import com.jobseeker.job.AdzunaClient;
 import com.jobseeker.job.BoardClient;
 import com.jobseeker.job.BoardProvider;
 import com.jobseeker.job.JobIntake;
@@ -39,6 +40,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +64,8 @@ public class SearchService {
     private static final Logger log = LoggerFactory.getLogger(SearchService.class);
     /** From this Resume Match upwards an opening counts as relevant for a company. */
     public static final double RELEVANT = 60;
+    private static final int MOST_SEARCH_TITLES = 6;
+    private static final int MOST_SEARCH_CITIES = 3;
     private static final Duration BOARD_LOOKUP_TTL = Duration.ofDays(7);
 
     private final ResumeService resumes;
@@ -83,6 +87,7 @@ public class SearchService {
     private final UserPreferences user;
     private final Ranking ranking;
     private final JobTargets targets;
+    private final AdzunaClient adzuna;
     private final AtomicBoolean busy = new AtomicBoolean();
     private final AtomicBoolean rescoreWanted = new AtomicBoolean();
 
@@ -90,7 +95,7 @@ public class SearchService {
                          EmployerDiscovery discovery, BoardClient boards, JobIntake intake, JobPostingRepository jobs, ScoringService scoring,
                          ApplicationService applications, JobApplicationRepository applicationRepository, ReportService reports,
                          SearchRunRepository runs, AiClient ai, Clock clock, AgentProperties properties,
-                         UserPreferences user, Ranking ranking, JobTargets targets) {
+                         UserPreferences user, Ranking ranking, JobTargets targets, AdzunaClient adzuna) {
         this.resumes = resumes;
         this.companies = companies;
         this.companyRepository = companyRepository;
@@ -110,6 +115,7 @@ public class SearchService {
         this.user = user;
         this.ranking = ranking;
         this.targets = targets;
+        this.adzuna = adzuna;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -144,7 +150,8 @@ public class SearchService {
     public SearchRun start(SearchRun.Trigger trigger) {
         ResumeVersion resume = resumes.requireActive();
         if (targets.current().empty()) {
-            throw new UserFacingException("I could not tell from your resume which jobs to look for. Please add job titles under Settings, then search again.");
+            throw new UserFacingException("I could not tell from your resume which jobs to look for. Please add job titles under Settings, then search again."
+                    + (ai.enabled() ? "" : " Without AI I only recognise software work. For any other profession, also turn on AI there and upload your resume again."));
         }
         if (!busy.compareAndSet(false, true)) throw new UserFacingException("A search is already running.");
         SearchRun run;
@@ -236,11 +243,12 @@ public class SearchService {
 
         phase(run, out, 8, "Search career pages and portals", PhaseStatus.RUNNING, "Reading the job feeds. This can take a few minutes");
         searchBoards(companyRepository.findAllByOrderByPriorityDescNameAsc().stream().filter(c -> !c.isPriority()).toList(), out);
+        searchService(out);
         String topRole = targets.current().titles().getFirst();
         Portals.links(topRole).forEach((name, link) -> out.coverage.add(new Coverage(name, "Portal", Reach.NOT_SEARCHED,
                 "No public feed for candidates. Import its job alert emails, or open the link and paste interesting jobs into the agent", link)));
         phase(run, out, 8, "Search career pages and portals", PhaseStatus.PARTIAL,
-                out.found + " relevant openings on employer job feeds; portals need your own sign-in");
+                out.found + " suitable openings found; portals need your own sign-in");
 
         begin(run, out, 9, "Extract and verify job descriptions");
         List<JobPosting> live = jobs.findLive();
@@ -367,10 +375,52 @@ public class SearchService {
         }
     }
 
+    /** One request for each title and city, within a limit that suits a free plan. */
+    private void searchService(RunLog out) {
+        if (!adzuna.enabled()) {
+            out.coverage.add(new Coverage("Adzuna", "Job search service", Reach.NOT_SEARCHED, "Add your own free Adzuna key under Settings to search jobs of every profession", null));
+            return;
+        }
+        List<String> titles = targets.current().titles().stream().map(JobTargets::searchWords).map(t -> t.toLowerCase(java.util.Locale.ROOT)).distinct().limit(MOST_SEARCH_TITLES).toList();
+        List<String> cities = user.current().locations().isEmpty() ? List.of("") : user.current().locations().stream().limit(MOST_SEARCH_CITIES).toList();
+        Set<java.util.UUID> found = new java.util.HashSet<>();
+        String problem = null;
+        search:
+        for (String title : titles) {
+            for (String city : cities) {
+                try {
+                    for (AdzunaClient.Ad ad : adzuna.search(title, city).ads()) {
+                        if (!intake.wanted(ad.job().title(), ad.job().location())) continue;
+                        Company employer;
+                        try {
+                            employer = companies.findOrCreate(ad.company(), Origin.JOB_SEARCH);
+                        } catch (UserFacingException e) {
+                            continue;
+                        }
+                        JobIntake.Found f = intake.addFromSearch(employer, ad.job());
+                        found.add(f.job().getId());
+                        if (f.added() && f.job().getDuplicateOf() == null) out.newJobs.add(f.job().getId());
+                    }
+                } catch (AdzunaClient.SearchException e) {
+                    problem = e.getMessage();
+                    break search;
+                }
+            }
+        }
+        if (problem == null) out.closed += intake.closeStale(applicationRepository.findAll().stream().map(a -> a.getJob().getId()).collect(Collectors.toSet()));
+        out.found += found.size();
+        out.coverage.add(new Coverage("Adzuna", "Job search service", problem == null ? Reach.SEARCHED : Reach.FAILED,
+                found.size() + " suitable openings in India" + (problem == null ? "" : ". Stopped early: " + problem), "https://www.adzuna.in"));
+    }
+
     private void analyse(ResumeVersion resume, RunLog out) {
         if (!ai.enabled()) return;
-        List<JobPosting> queue = ranked().stream().filter(scoring::needsAi)
-                .limit(properties.ai().maxJobsAnalysedPerRun()).toList();
+        boolean general = scoring.general();
+        // Outside software only AI gives scores, so there is no ranking to go by yet: the newest come first, and more of them.
+        List<JobPosting> queue = (general ? jobs.findLive().stream().filter(j -> j.isDescriptionComplete() || j.isExcerpt())
+                .sorted(Comparator.comparing(JobPosting::getPostedAt, Comparator.nullsLast(Comparator.reverseOrder()))) : ranked().stream())
+                .filter(scoring.needsAi(resume))
+                .limit(properties.ai().maxJobsAnalysedPerRun() * (general ? 2L : 1L)).toList();
         for (JobPosting job : queue) {
             try {
                 scoring.analyseWithAi(job, resume);

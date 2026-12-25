@@ -16,9 +16,11 @@ import com.jobseeker.company.CompanyService;
 import com.jobseeker.config.AgentProperties.Preferences;
 import com.jobseeker.config.AgentProperties.Provider;
 import com.jobseeker.config.PreferenceStore;
+import com.jobseeker.job.AdzunaClient;
 import com.jobseeker.job.JobIntake;
 import com.jobseeker.job.JobPosting;
 import com.jobseeker.job.JobPostingRepository;
+import com.jobseeker.job.JobSearchSettings;
 import com.jobseeker.job.PortalImport;
 import com.jobseeker.match.Ranking;
 import com.jobseeker.match.ScoringService;
@@ -73,13 +75,15 @@ public class DashboardController {
     private final SwitchingAiClient ai;
     private final AiSettings aiSettings;
     private final JobTargets targets;
+    private final JobSearchSettings jobSearch;
+    private final AdzunaClient adzuna;
     private final PortalImport portals;
     private final PreferenceStore preferences;
     private final Ranking ranking;
 
     public DashboardController(ResumeService resumes, CompanyService companies, CompanyRepository companyRepository, JobPostingRepository jobs,
                                JobIntake intake, ScoringService scoring, ApplicationService applications, SearchService search,
-                               SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, SwitchingAiClient ai, AiSettings aiSettings, JobTargets targets, PortalImport portals,
+                               SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, SwitchingAiClient ai, AiSettings aiSettings, JobTargets targets, JobSearchSettings jobSearch, AdzunaClient adzuna, PortalImport portals,
                                PreferenceStore preferences, Ranking ranking) {
         this.resumes = resumes;
         this.companies = companies;
@@ -95,6 +99,8 @@ public class DashboardController {
         this.ai = ai;
         this.aiSettings = aiSettings;
         this.targets = targets;
+        this.jobSearch = jobSearch;
+        this.adzuna = adzuna;
         this.portals = portals;
         this.preferences = preferences;
         this.ranking = ranking;
@@ -173,7 +179,7 @@ public class DashboardController {
                 .toList();
         model.addAttribute("total", list.size());
         model.addAttribute("jobs", list.stream().limit(200).toList());
-        model.addAttribute("bare", jobs.findLive().stream().filter(j -> !j.isDescriptionComplete())
+        model.addAttribute("bare", jobs.findLive().stream().filter(j -> j.getOverallScore() == null)
                 .sorted(Comparator.comparing(JobPosting::getFirstSeenAt).reversed()).limit(100).toList());
         model.addAttribute("minMatch", minMatch);
         model.addAttribute("q", q);
@@ -315,6 +321,7 @@ public class DashboardController {
         // After a mistake the form comes back as it was typed.
         if (!model.containsAttribute("form")) model.addAttribute("form", SettingsForm.of(preferences.current(), targets.current().titles()));
         model.addAttribute("ai", aiSettings.overview());
+        model.addAttribute("jobSearch", jobSearch.overview());
         return "settings";
     }
 
@@ -365,6 +372,34 @@ public class DashboardController {
             flash.addFlashAttribute("aiError", "The test failed: " + e.getMessage() + ".");
         }
         return "redirect:/settings#ai";
+    }
+
+    @PostMapping("/settings/job-search")
+    String saveJobSearch(@RequestParam(defaultValue = "") String adzunaId, @RequestParam(defaultValue = "") String adzunaKey,
+                         @RequestParam(defaultValue = "false") boolean remove, RedirectAttributes flash) {
+        try {
+            jobSearch.save(adzunaId, adzunaKey, remove);
+            flash.addFlashAttribute("jobSearchMessage", remove ? "Removed." : "Saved. Press \"Test the search\" to see how many jobs it finds for you.");
+        } catch (UserFacingException e) {
+            flash.addFlashAttribute("jobSearchError", e.getMessage());
+        }
+        return "redirect:/settings#job-search";
+    }
+
+    /** Shows at once how well the service covers the user's own titles. */
+    @PostMapping("/settings/job-search/test")
+    String testJobSearch(RedirectAttributes flash) {
+        List<String> titles = targets.current().titles().stream().limit(6).toList();
+        List<String> counts = new java.util.ArrayList<>();
+        try {
+            for (String t : titles.isEmpty() ? List.of("Accountant") : titles) {
+                counts.add(t + ": " + String.format(Locale.ROOT, "%,d", adzuna.search(JobTargets.searchWords(t), null).total()));
+            }
+            flash.addFlashAttribute("jobSearchMessage", "The connection works. Jobs across India from the last 30 days: " + String.join("; ", counts) + ".");
+        } catch (AdzunaClient.SearchException e) {
+            flash.addFlashAttribute("jobSearchError", "The test failed: " + e.getMessage() + ".");
+        }
+        return "redirect:/settings#job-search";
     }
 
     @GetMapping("/companies")

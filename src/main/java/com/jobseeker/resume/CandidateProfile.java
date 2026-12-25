@@ -18,7 +18,9 @@ public record CandidateProfile(
         List<String> domains,
         List<String> certifications,
         List<String> education,
-        List<String> discarded) {
+        List<String> discarded,
+        /** False when AI found that this is not a software career; null when nobody judged it. */
+        Boolean software) {
 
     public record SkillEvidence(String skill, SkillCategory category, SkillLevel level, String evidence, String section) {}
 

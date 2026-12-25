@@ -122,7 +122,7 @@ public class ReportService {
         Instant day = clock.instant().minus(Duration.ofDays(1));
         md.line("## Summary");
         md.row("Measure", "Count").rule(2);
-        md.row("Open engineering jobs on file", live.size());
+        md.row("Open jobs on file", live.size());
         md.row("New in this run", s.added());
         md.row("Posted in the last 24 hours", live.stream().filter(j -> j.getPostedAt() != null && j.getPostedAt().isAfter(day)).count());
         md.row("Relevant (Resume Match 60 or more)", relevant.size());

@@ -16,8 +16,8 @@
 <section th:unless="${#lists.isEmpty(jobs)}" th:insert="~{layout :: joblist(${jobs})}"></section>
 <section class="card empty" th:if="${#lists.isEmpty(jobs)}"><h2>No jobs to show</h2><p>Lower the minimum match or clear the other filters. If you haven't searched yet, <a href="/">start on the Home page</a>.</p></section>
 <section id="waiting" th:unless="${#lists.isEmpty(bare)}">
-  <h2>Waiting for a description</h2>
-  <p class="muted">These came from job alerts, which show little more than the title, employer and place. Open one that interests you and paste its description to get a score.</p>
+  <h2>Not scored yet</h2>
+  <p class="muted">Jobs from alert emails come without a description: open one that interests you and paste it in. Outside software, AI has to read a job before it gets a score, and each search reads some more of them.<span th:unless="${aiOn}"> AI is off. <a href="/settings#ai">Turn it on in Settings</a>.</span></p>
   <div class="card list"><article class="item" th:each="j : ${bare}"><span th:replace="~{layout :: ring(null, 'Score', '')}"></span><div><a class="t" th:href="@{/jobs/{id}(id=${j.id})}" th:text="${j.title}"></a><p><b th:text="${j.company.name}"></b></p><div class="meta"><span th:text="${j.location} ?: 'Location not stated'"></span></div></div><div class="r" th:text="${j.sourceLabel()}"></div></article></div>
 </section>
 <section id="add">

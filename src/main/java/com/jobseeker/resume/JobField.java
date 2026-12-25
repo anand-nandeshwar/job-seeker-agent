@@ -8,6 +8,8 @@ import static com.jobseeker.resume.SkillCategory.DATA_SCIENCE;
 import static com.jobseeker.resume.SkillCategory.LEADERSHIP;
 import static com.jobseeker.resume.SkillCategory.MOBILE;
 import static com.jobseeker.resume.SkillCategory.OTHER;
+import static com.jobseeker.resume.SkillCategory.PROFESSIONAL;
+import static com.jobseeker.resume.SkillCategory.QUALIFICATION;
 import static com.jobseeker.resume.SkillCategory.SECURITY;
 import static com.jobseeker.resume.SkillCategory.SPRING_MICROSERVICES;
 import static com.jobseeker.resume.SkillCategory.TESTING;
@@ -45,7 +47,11 @@ public enum JobField {
             Set.of(TESTING), Set.of()),
     DEVOPS("DevOps", "devops|devsecops|sre|site reliability|cloud|platform engineer(?:ing)?|infrastructure|kubernetes|release engineer|build engineer",
             Map.of(CLOUD_DEVOPS, 55, SkillCategory.BACKEND, 10, ARCHITECTURE, 10, SECURITY, 10, DATA_MESSAGING, 5, LEADERSHIP, 10),
-            Set.of(CLOUD_DEVOPS), Set.of());
+            Set.of(CLOUD_DEVOPS), Set.of()),
+    /** Every other profession. Its job titles are the ones AI or the user names, so it recognises none itself. */
+    GENERAL("professional", "(?!)",
+            Map.of(PROFESSIONAL, 60, QUALIFICATION, 20, LEADERSHIP, 20),
+            Set.of(), Set.of());
 
     private static final Pattern ENGINEERING = words(
             "engineer|engineering lead|developer|architect|sde|sdet|programmer|tech(?:nical)? lead|member of technical staff|mts|staff|principal|consultant|specialist");
@@ -64,7 +70,7 @@ public enum JobField {
     private static final Pattern OPERATIONS = words("devops|devsecops|sre|site reliability");
     private static final Pattern JAVA = words("java|spring");
     /** Titles that do not say which field they mean. */
-    private static final Pattern GENERAL = words(
+    private static final Pattern UNSPECIFIC = words(
             "software (?:development )?(?:engineer|developer|engineering|architect)|sde|member of technical staff|mts|programmer|tech(?:nical)? lead");
 
     /** In words, to follow "core" or "your". */
@@ -93,6 +99,13 @@ public enum JobField {
         return this == BACKEND ? c.weight : weights.getOrDefault(c, 0);
     }
 
+    /** The group a requirement counts in. */
+    public SkillCategory place(SkillCategory c) {
+        boolean profession = c == PROFESSIONAL || c == QUALIFICATION;
+        if (this == GENERAL) return profession || c == LEADERSHIP ? c : PROFESSIONAL;
+        return profession ? OTHER : c;
+    }
+
     public boolean names(String title) {
         return titles.matcher(title).find();
     }
@@ -105,7 +118,7 @@ public enum JobField {
     }
 
     public static boolean general(String title) {
-        return GENERAL.matcher(title).find();
+        return UNSPECIFIC.matcher(title).find();
     }
 
     /** Whether someone in this field would want to see a job with this title. */
@@ -121,6 +134,7 @@ public enum JobField {
             case MOBILE_APPS -> unspecific || software && names(title);
             case AI -> engineering && names(title);
             case DATA, MACHINE_LEARNING, QA -> software && names(title);
+            case GENERAL -> false;
             case DEVOPS -> software && names(title) && (ENGINEERING.matcher(title).find() || OPERATIONS.matcher(title).find());
         };
     }

@@ -16,6 +16,8 @@ services:
       AGENT_AI_PROVIDER: ${AGENT_AI_PROVIDER:-claude}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
     volumes: ["data:/app/data", "./config:/app/config:ro"]
     ports: ["127.0.0.1:8080:8080"]
     restart: unless-stopped

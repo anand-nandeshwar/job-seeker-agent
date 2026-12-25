@@ -14,6 +14,10 @@ public enum SkillCategory {
     DATA_ENGINEERING("Data engineering", 0),
     DATA_SCIENCE("Data science and machine learning", 0),
     TESTING("Testing", 0),
+    /** For work outside software. */
+    PROFESSIONAL("Professional skills", 0),
+    /** Licences, registrations, certificates and degrees. */
+    QUALIFICATION("Licences and qualifications", 0),
     OTHER("AI and other skills", 0);
 
     public final String label;

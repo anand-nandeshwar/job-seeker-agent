@@ -40,10 +40,10 @@ public class RoleRecommender {
             try {
                 CandidateProfile anonymous = new CandidateProfile(null, null, null, null, profile.headline(), profile.totalYears(),
                         profile.skills(), profile.employment(), profile.leadership(), profile.architecture(), profile.achievements(),
-                        profile.domains(), profile.certifications(), profile.education(), List.of());
+                        profile.domains(), profile.certifications(), profile.education(), List.of(), profile.software());
                 Draft draft = ai.structured("""
-                        Recommend 8 to 14 job titles for this candidate in the Indian IT market. Derive them from the evidence, not
-                        from a fixed list, and include useful titles the candidate may not have thought of.
+                        Recommend 8 to 14 job titles for this candidate in the Indian job market, in the candidate's own profession. Derive them from the evidence, not
+                        from a fixed list, include the different names employers use for the same job, and include useful titles the candidate may not have thought of.
                         Each title must be one that employers use in job postings, without commas. Do not recommend Staff, Principal, Architect or Manager titles because of years alone: they need demonstrated
                         architecture or leadership evidence, otherwise classify them as STRETCH_ROLE or NOT_SUITABLE.
                         matchPercent is 0 to 100 and must be consistent with the fit. Be candid about gaps.

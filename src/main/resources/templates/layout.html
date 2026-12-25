@@ -44,7 +44,7 @@
     <div>
       <a class="t" th:href="@{/jobs/{id}(id=${j.id})}" th:text="${j.title}"></a>
       <p><b th:text="${j.company.name}"></b> <span class="muted" th:text="${j.company.modelLabel()}"></span> <span class="badge good" th:if="${j.company.tier}" th:text="${j.company.tierLabel()}"></span></p>
-      <div class="meta"><span th:text="${j.location} ?: 'Location not stated'"></span><span th:text="'Experience: ' + ${#strings.toLowerCase(j.analysis().experienceLabel())}"></span><span class="good" th:if="${j.salaryText}" th:text="${j.salaryText}"></span></div>
+      <div class="meta"><span th:text="${j.location} ?: 'Location not stated'"></span><span th:text="'Experience: ' + ${#strings.toLowerCase(j.analysis().experienceLabel())}"></span><span class="good" th:if="${j.salaryText}" th:text="${j.salaryText}"></span><a class="adzuna" th:if="${j.source == 'ADZUNA'}" href="https://www.adzuna.in" target="_blank" rel="noopener noreferrer">Jobs by Adzuna</a></div>
     </div>
     <div class="r"><span><span th:text="'Match ' + ${@view.number(j.matchScore)}"></span><span th:if="${card.coverage() < 1}" th:title="${card.unknownLabel()}" th:text="', ' + ${#numbers.formatPercent(card.coverage(), 1, 0)} + ' known'"></span></span><br><span th:text="${@view.posted(j.postedAt)}"></span><th:block th:if="${@view.old(j.postedAt)}"><br><span class="badge warn">Old posting</span></th:block></div>
   </article>

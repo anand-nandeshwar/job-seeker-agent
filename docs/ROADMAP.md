@@ -1,0 +1,57 @@
+# Roadmap
+
+What comes next, in order. The order can change.
+
+## The goal
+
+One place where any job seeker uploads a resume and sees matching jobs from everywhere, in one list without duplicates.
+
+## 1. Any profession (built, needs a real test)
+
+The app now reads a resume of any profession with AI, takes the job titles from it, searches Adzuna, and scores each job by what it asks for, including licences and certificates. Software resumes work as before, with or without AI. So far this has been tested only with stand-ins for Adzuna and the AI.
+
+- [x] Add [Adzuna](https://developer.adzuna.com/docs/search) as a job source, with each user's own key
+- [x] Let AI work out the profession and job titles from the resume
+- [x] Score jobs by their own requirements, with licences and certificates as must-haves
+- [ ] Check Adzuna's coverage of India with a real key, for five professions: nurse, accountant, teacher, sales and mechanical engineer. **The next steps depend on this.**
+- [ ] Try resumes from those professions with a real AI key
+- [ ] Ask Adzuna whether personal use of an app with a login needs a commercial licence. Its [terms](https://developer.adzuna.com/docs/terms_of_service) ask for one when listings are shown behind a login
+- [ ] Consider [Jooble](https://in.jooble.org/api/about) as a second source. Its terms are not checked yet
+
+## 2. Accounts and hosting
+
+Today the app is for one person on their own computer. A portal for everyone needs:
+
+- [ ] Sign-up, and each person's resume, jobs and applications kept separate
+- [ ] Hosting, backups and a security review
+- [ ] Compliance with India's data protection law
+- [ ] A licence from the job search services for public use
+- [ ] A trial with 10 to 20 people
+
+To decide first: where to host it, the budget, and who pays for AI, since users of a public portal won't bring their own key.
+
+## 3. Forwarded job alerts
+
+- [ ] Give each user a private email address in the portal. LinkedIn, Naukri and Indeed alerts forwarded there are added to their list automatically
+
+## 4. Partnerships
+
+- [ ] Approach Naukri and other portals about official access to their listings, once there are users
+
+## Later
+
+- **Reminders:** show follow-ups that are due on the Home page, and optionally email the user when the daily search finds strong matches.
+- **More employers:** read more career sites, such as those on Workday, where their rules allow it.
+- **Interview preparation:** likely questions and topics to revise for each job. Needs AI.
+- **Docker image:** publish it so that others can download and run the app. Registry, and public or private, are undecided.
+
+## Still to test with real data
+
+- Adzuna, Claude and OpenAI with real keys
+- A real resume
+- Real alert emails from LinkedIn and Naukri
+
+## Not planned
+
+- **Signing in to LinkedIn or Naukri to read jobs.** LinkedIn's [user agreement](https://www.linkedin.com/legal/user-agreement) forbids automated access and account sharing, and Naukri's [terms](https://www.naukri.com/termsconditions) prohibit scraping. It would put users' accounts and passwords at risk.
+- Submitting applications, scraping job sites, or getting around CAPTCHAs.
