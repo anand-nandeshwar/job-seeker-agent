@@ -1,0 +1,144 @@
+package com.jobseeker.match;
+
+import com.jobseeker.ai.AiClient;
+import com.jobseeker.common.Texts;
+import com.jobseeker.job.JobPosting;
+import com.jobseeker.match.JobAnalysis.Requirement;
+import com.jobseeker.match.JobAnalysis.WorkNature;
+import com.jobseeker.resume.SkillCatalog;
+import com.jobseeker.resume.SkillCategory;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
+
+/** Extracts requirements from a job description: by rules for every job, by the AI model for the most promising ones. */
+@Component
+public class JobAnalyzer {
+    private static final Pattern YEARS_RANGE = Pattern.compile("(\\d{1,2})\\s*(?:\\+)?\\s*(?:-|–|—|to)\\s*(\\d{1,2})\\s*\\+?\\s*(?:years?|yrs)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern YEARS_MIN = Pattern.compile("(\\d{1,2})\\s*\\+?\\s*(?:or more\\s*)?(?:years?|yrs)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern REQUIRED_HEAD = Pattern.compile("require|qualification|must[- ]have|you have|you bring|you.ll bring|you.ll need|you need|you will need|looking for|who you are|about you|skills|experience|what we expect|you should", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PREFERRED = Pattern.compile("preferred|nice[- ]to[- ]have|good[- ]to[- ]have|bonus|desirable|(?:is|are|be) an? (?:big |huge |added |strong )?plus|added advantage|brownie", Pattern.CASE_INSENSITIVE);
+    private static final Pattern DUTY_HEAD = Pattern.compile("responsibilit|you.ll do|you will do|what you.ll|the role|role overview|job description|day[- ]to[- ]day|in this role|your impact", Pattern.CASE_INSENSITIVE);
+    private static final Pattern OTHER_HEAD = Pattern.compile("about us|about the (?:company|team)|who we are|company description|benefit|perk|we offer|equal opportunit|privacy|diversity|why join|compensation|additional information|life at", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ALTERNATIVES = Pattern.compile("\\bor\\b|one of|any of|such as|\\blike\\b|e\\.g|similar|equivalent|\\w ?/ ?\\w", Pattern.CASE_INSENSITIVE);
+
+    private enum Part { INTRO, REQUIRED, PREFERRED, DUTIES, OTHER }
+
+    public record Draft(List<DraftRequirement> requirements, Optional<Integer> minYears, Optional<Integer> maxYears,
+                        List<String> responsibilities, List<String> architectureResponsibilities, List<String> domains,
+                        WorkNature workNature, List<String> risks) {}
+
+    public record DraftRequirement(List<String> anyOf, SkillCategory category, boolean mandatory, String quote) {}
+
+    private final AiClient ai;
+    private final SkillCatalog catalog;
+
+    public JobAnalyzer(AiClient ai, SkillCatalog catalog) {
+        this.ai = ai;
+        this.catalog = catalog;
+    }
+
+    /** @throws com.jobseeker.ai.AiUnavailableException when the model gives no usable answer */
+    public JobAnalysis withAi(JobPosting job) {
+        Draft d = ai.structured("""
+                Extract the hiring requirements of a job posting. One entry per requirement; when any of several skills will do,
+                list them together in anyOf. mandatory is true only for must-haves; preferred or nice-to-have items are false.
+                Use short, common skill names. category: BACKEND = languages and backend basics; SPRING_MICROSERVICES = Spring, APIs,
+                microservices; ARCHITECTURE; DATA_MESSAGING; CLOUD_DEVOPS; SECURITY; LEADERSHIP; OTHER = AI, frontend, everything else.
+                Copy the sentence that states each requirement into quote. Ignore benefits, company history and legal text.
+                risks lists concrete concerns visible in the posting, such as vague duties, shift work or contract terms.
+                """, AiClient.untrusted("job-posting", job.getTitle() + "\n" + job.getDescription()), Draft.class);
+        List<Requirement> reqs = d.requirements().stream()
+                .filter(r -> !r.anyOf().isEmpty() && Texts.containsQuote(job.getDescription(), r.quote()))
+                .map(r -> {
+                    List<String> names = r.anyOf().stream().map(catalog::canonical).distinct().toList();
+                    return new Requirement(names, catalog.categoryOf(names.getFirst(), r.category()), r.mandatory(), r.quote());
+                }).toList();
+        return new JobAnalysis(merge(reqs), d.minYears().orElse(null), d.maxYears().orElse(null), d.responsibilities(),
+                d.architectureResponsibilities(), d.domains(), d.workNature(), d.risks());
+    }
+
+    public JobAnalysis byRules(String description) {
+        List<Requirement> required = new ArrayList<>();
+        List<Requirement> duties = new ArrayList<>();
+        List<Requirement> intro = new ArrayList<>();
+        List<String> dutyLines = new ArrayList<>();
+        Part part = Part.INTRO;
+        for (String line : description.lines().map(String::strip).filter(l -> !l.isEmpty()).toList()) {
+            Part heading = heading(line);
+            if (heading != null) {
+                part = heading;
+                continue;
+            }
+            if (part == Part.OTHER) continue;
+            boolean preferred = part == Part.PREFERRED || PREFERRED.matcher(line).find();
+            List<Requirement> found = requirements(line, !preferred);
+            switch (part) {
+                case DUTIES -> {
+                    duties.addAll(found);
+                    if (dutyLines.size() < 8) dutyLines.add(line.replaceFirst("^[-•*]\\s*", ""));
+                }
+                case INTRO -> intro.addAll(found);
+                default -> required.addAll(found);
+            }
+        }
+        List<Requirement> all = new ArrayList<>(required);
+        // Skills only named under duties matter, but the posting does not call them must-haves.
+        boolean stated = required.size() >= 3;
+        for (Requirement r : duties) all.add(stated ? new Requirement(r.anyOf(), r.category(), false, r.quote()) : r);
+        if (all.size() < 3) all.addAll(intro);
+
+        Integer min = null;
+        Integer max = null;
+        Matcher range = YEARS_RANGE.matcher(description);
+        Matcher single = YEARS_MIN.matcher(description);
+        if (range.find()) {
+            min = Integer.valueOf(range.group(1));
+            max = Integer.valueOf(range.group(2));
+        } else if (single.find()) {
+            min = Integer.valueOf(single.group(1));
+        }
+        if (min != null && (min > 25 || max != null && max < min)) {
+            min = null;
+            max = null;
+        }
+        return new JobAnalysis(merge(all), min, max, dutyLines, List.of(), List.of(), WorkNature.UNCLEAR, List.of());
+    }
+
+    private static Part heading(String line) {
+        String l = line.replaceFirst("^[-•*#\\s]+", "");
+        boolean looksLikeHeading = !line.startsWith("-") && l.length() <= 80
+                && (l.endsWith(":") || l.split("\\s+").length <= 8 && !l.matches(".*[.,;]$"));
+        if (!looksLikeHeading) return null;
+        if (OTHER_HEAD.matcher(l).find()) return Part.OTHER;
+        if (PREFERRED.matcher(l).find()) return Part.PREFERRED;
+        if (DUTY_HEAD.matcher(l).find()) return Part.DUTIES;
+        return REQUIRED_HEAD.matcher(l).find() ? Part.REQUIRED : null;
+    }
+
+    private List<Requirement> requirements(String line, boolean mandatory) {
+        List<String> skills = List.copyOf(catalog.find(line));
+        if (skills.isEmpty()) return List.of();
+        String plain = line.replaceAll("(?i)ci ?/ ?cd|c/c\\+\\+|pub/sub|tcp/ip|pl/sql", "");
+        if (skills.size() > 1 && ALTERNATIVES.matcher(plain).find()) {
+            Map<SkillCategory, List<String>> groups = skills.stream().collect(Collectors.groupingBy(
+                    s -> catalog.categoryOf(s, SkillCategory.OTHER), LinkedHashMap::new, Collectors.toList()));
+            return groups.entrySet().stream().map(e -> new Requirement(e.getValue(), e.getKey(), mandatory, line)).toList();
+        }
+        return skills.stream().map(s -> new Requirement(List.of(s), catalog.categoryOf(s, SkillCategory.OTHER), mandatory, line)).toList();
+    }
+
+    private static List<Requirement> merge(List<Requirement> all) {
+        Map<String, Requirement> out = new LinkedHashMap<>();
+        for (Requirement r : all) {
+            out.merge(String.join("|", r.anyOf().stream().sorted().toList()), r, (a, b) -> a.mandatory() ? a : b);
+        }
+        return List.copyOf(out.values());
+    }
+}

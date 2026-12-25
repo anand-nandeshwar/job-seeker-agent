@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Jobs')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<h1>Jobs</h1>
+<form class="card row" method="get">
+  <div><label for="q">Search</label><input id="q" name="q" th:value="${q}" placeholder="Title, company or city"></div>
+  <div><label for="m">Minimum match</label><input id="m" name="minMatch" type="number" min="0" max="100" th:value="${minMatch}"></div>
+  <div><label for="t">Tier</label><select id="t" name="tier"><option value="">Any</option><option th:each="n : ${#numbers.sequence(1,4)}" th:value="${n}" th:text="'Tier ' + ${n}" th:selected="${n == tier}"></option></select></div>
+  <div><label for="d">Posted within</label><select id="d" name="days"><option value="0">Any time</option><option value="1" th:selected="${days == 1}">24 hours</option><option value="3" th:selected="${days == 3}">3 days</option><option value="7" th:selected="${days == 7}">7 days</option><option value="15" th:selected="${days == 15}">15 days</option></select></div>
+  <button>Filter</button>
+</form>
+<p class="muted"><span th:text="${total}"></span> jobs, best overall score first<span th:if="${total > 200}">. Showing 200</span>.</p>
+<div th:replace="~{layout :: jobtable(${jobs})}"></div>
+<section class="card" data-gap id="waiting" th:unless="${#lists.isEmpty(bare)}">
+  <h2>Waiting for a description</h2>
+  <p>These came from job alerts, which show little more than the title, employer and place. Open one that interests you and paste its description to get a score.</p>
+  <div class="scroll"><table><tr><th>Position</th><th>Company</th><th>Location</th><th>Source</th></tr>
+  <tr th:each="j : ${bare}"><td><a th:href="@{/jobs/{id}(id=${j.id})}" th:text="${j.title}"></a></td><td th:text="${j.company.name}"></td><td th:text="${j.location} ?: 'Not stated'"></td><td class="muted" th:text="${j.sourceLabel()}"></td></tr></table></div>
+</section>
+<section class="card">
+  <h2>Import job alerts</h2>
+  <p>I do not read LinkedIn, Naukri and similar portals myself. Upload the job alert emails they send you, saved as .eml files, or a job list saved as a .json file. The user guide explains both.</p>
+  <form th:action="@{/jobs/import}" method="post" enctype="multipart/form-data"><label for="files">One or more .eml or .json files</label><input id="files" type="file" name="files" accept=".eml,.json" multiple required><button>Import</button></form>
+</section>
+<section class="card">
+  <h2>Add a job from a portal</h2>
+  <p>Paste any job here and I score it like the others.</p>
+  <form th:action="@{/jobs}" method="post">
+    <div class="row"><div><label for="c">Company</label><input id="c" name="company" required></div><div><label for="ti">Job title</label><input id="ti" name="title" required></div><div><label for="l">Location</label><input id="l" name="location"></div></div>
+    <label for="u">Link</label><input id="u" name="url" type="url" required>
+    <label for="de">Job description</label><textarea id="de" name="description" required></textarea>
+    <button>Add and score</button>
+  </form>
+</section>
+</main>
+</body>
+</html>

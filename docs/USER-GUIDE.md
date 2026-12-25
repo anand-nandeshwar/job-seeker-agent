@@ -1,0 +1,187 @@
+# User guide
+
+This guide takes you from nothing to your first approved job application. You don't need to know how to program.
+
+## What the app does
+
+You give it your resume. It searches live job listings for Java, Spring Boot and backend jobs in India, scores each one against your resume, and prepares applications for the best ones. **It never sends an application.** You approve it, apply on the employer's page yourself, and record that you did.
+
+It runs on your own computer, for one person. If two people want to use it, each needs their own copy.
+
+## 1. Install
+
+1. Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and open it. Wait until it says it is running.
+2. Get a copy of the project folder.
+3. Open a terminal in that folder. On Windows, right-click inside the folder and choose **Open in Terminal**.
+
+If you prefer to run it without Docker, see [Start it in the README](../README.md#start-it).
+
+## 2. Enter your own details
+
+Do this before you search. The app starts without any personal details. Anything you leave empty is left out of the scores, and you answer it yourself when you apply.
+
+Make your own copies of the two settings files:
+
+```powershell
+cp config/agent.example.yml config/agent.yml
+```
+
+```powershell
+cp .env.example .env
+```
+
+Open `config/agent.yml` in a text editor such as Notepad and change these lines. Keep the spaces at the start of each line.
+
+| Setting | What to enter |
+|---|---|
+| `locations` | The cities you want to work in, for example `[Mumbai, Chennai]` |
+| `accept-remote-india` | `true` if you would work remotely in India, otherwise `false` |
+| `last-ctc-lpa` | Your last yearly salary, in lakhs |
+| `expected-ctc-lpa` | The yearly salary you want, in lakhs |
+| `preferred-min-lpa`, `preferred-max-lpa` | The salary range you would accept, in lakhs |
+| `notice-period` | For example `"60 days"` |
+| `work-authorization` | For example `"Indian citizen"` |
+
+Then open `.env`:
+
+| Setting | What to enter |
+|---|---|
+| `DB_PASSWORD` | Any password. You won't need to type it again |
+| `AGENT_UI_PASSWORD` | The password you will sign in with |
+| `AGENT_AI_PROVIDER`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Optional. See [Turn on AI](#3-turn-on-ai-optional) |
+
+Never share `.env` or `config/agent.yml`. They hold your passwords and salary.
+
+## 3. Turn on AI (optional)
+
+The app works without AI, but does less:
+
+| | Without AI | With AI |
+|---|---|---|
+| Find and score jobs | Yes, using fixed rules | Yes, and the AI also reads the most promising ones |
+| Research and rate companies | No | Yes |
+| Find employers that are not on the built-in list | No | Yes |
+| Tailored resume | No | Yes |
+| Cover letter | Simple template | Written for the job |
+
+You need your own API key from one of these two. Both are paid services, billed separately from a claude.ai or ChatGPT subscription. Put the settings in `.env`:
+
+| | Claude | OpenAI |
+|---|---|---|
+| Create a key at | [Claude Console](https://platform.claude.com/) | [OpenAI Platform](https://platform.openai.com/api-keys) |
+| `AGENT_AI_PROVIDER=` | `claude` | `openai` |
+| Paste the key after | `ANTHROPIC_API_KEY=` | `OPENAI_API_KEY=` |
+
+Your resume text is sent only to the one you choose, without your email address and phone number, but with your name.
+
+## 4. Start the app
+
+```powershell
+docker compose up -d --build
+```
+
+The first start downloads what it needs and can take several minutes. Then open http://127.0.0.1:8080 and sign in. The username is `agent`, and the password is the `AGENT_UI_PASSWORD` you chose. If the page doesn't open, wait a minute and try again.
+
+## 5. Run your first search
+
+1. On **Home**, under **1. Resume**, choose your resume and press **Upload**. PDF, DOC, DOCX and TXT files work.
+2. Check the **Profile** page. It shows the skills it found and the job titles that suit you. If something is missing, add it to your resume and upload it again.
+3. Optional: on **Companies**, upload a list or type the names of companies to search first.
+4. Back on **Home**, press **Search now**. A search takes a few minutes, and longer with AI on.
+5. When it is done, press **Read the report**.
+
+The app then searches again every day at 08:00 India time, if it is running.
+
+## 6. Understand the scores
+
+| Word | Meaning |
+|---|---|
+| **Match** | How well your resume fits the job, from 0 to 100. 60 or more counts as relevant |
+| **Overall** | Match combined with company quality, salary, career growth and location |
+| **45% known** | How much of the overall score rests on known facts. A low number means that a lot is unknown, such as the salary |
+| **Tier** | How good the company is, from Tier 1 (best) to Tier 4. "Not verified" means it has not been researched |
+
+Open a job to see which skills you have and which are missing. A score is a guide, so read the job description before you decide.
+
+## 7. Add jobs from LinkedIn, Naukri and Indeed
+
+The app doesn't sign in to these sites or read them, because they restrict automated access. You use your own account there and bring the jobs in. There are three ways.
+
+### Import job alert emails
+
+1. In your own account on each site, turn on job alerts by email. See the help pages of [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279) and [Naukri](https://www.naukri.com/alert/custom).
+2. When an alert arrives, save the email as an `.eml` file. In Gmail on a computer, open the email, press the three dots and choose **Download message**. Other mail programs often call it **Save as** or **Download**. Outlook's `.msg` files don't work.
+3. In the app, open **Jobs**, go to **Import job alerts**, choose one or more files and press **Import**.
+4. Alerts usually leave out the job description, so these jobs appear under **Waiting for a description** without a score. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
+
+Jobs you imported before are skipped. If an employer has a public job feed the app can read, the next search looks for the full posting there.
+
+### Bring in Indeed jobs with Claude
+
+If you use the Claude app, you can connect your own Indeed account to it and import the results.
+
+1. In Claude, open the connectors settings, find **Indeed** and connect it.
+2. Ask Claude the following, with your own job title and city:
+
+   > Search Indeed for Senior Java Developer jobs in Pune, India. Read the details of each job. Then give me a JSON file named jobs.json: a list where each entry has title, company, location, url, salary and description. Copy the description in full and copy each url exactly. Leave out anything Indeed didn't return. Don't fill in missing details.
+
+3. Save the file as `jobs.json` and import it under **Import job alerts**.
+
+Jobs with a full description are scored at once. They are marked **Not verified**, so open the posting before you apply.
+
+### Paste one job
+
+1. Open **Jobs** and go to **Add a job from a portal**.
+2. Fill in the company, title, location and link, and paste the full job description.
+3. Press **Add and score**.
+
+## 8. Apply
+
+After a search, the app prepares up to five applications for jobs with a match of 80 or more. It skips jobs you imported or pasted in, and postings older than six months. For those and any other job, open it and press **Prepare application**.
+
+1. Open **Applications** and choose one marked **Approval pending**.
+2. Read the resume, cover letter and form answers. Anything marked **You must answer this** is for you to answer on the employer's form.
+3. Edit the cover letter if you like, and press **Save changes**.
+4. Press **Approve this package**. This doesn't send anything.
+5. Press **Open the application page** and apply on the employer's site.
+6. Come back, type the confirmation number or message you received, and press **I have applied**.
+
+You can record recruiter details, interviews and follow-up dates on the same page. **Download as Excel** on the Applications page gives you the whole list.
+
+## Stop, start and update
+
+Stop the app. Your data is kept:
+
+```powershell
+docker compose stop
+```
+
+Start it again:
+
+```powershell
+docker compose start
+```
+
+After you change `config/agent.yml`:
+
+```powershell
+docker compose restart agent
+```
+
+After you change `.env` or get a newer version of the project, run the command from [step 4](#4-start-the-app) again.
+
+**Don't run `docker compose down -v`** unless you want to delete your resume, jobs and applications for good.
+
+## If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| "Cannot connect to the Docker daemon", or a similar message | Open Docker Desktop, wait until it is running, and try again |
+| The page doesn't open | Wait a minute, then try again. If it still fails, run `docker compose logs agent` and read the last lines |
+| "port is already allocated" | Another program uses port 8080. Close it, or change `127.0.0.1:8080:8080` to `127.0.0.1:8090:8080` in `docker-compose.yml` and open http://127.0.0.1:8090 |
+| The username or password is wrong | The username is `agent`. The password is in `.env`. If you changed it there, run the command from step 4 again |
+| "Not set yet" on the Home page | Fill in the settings it names in `config/agent.yml`, then run `docker compose restart agent` |
+| An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |
+| "AI is off" on the Home page | Check that `AGENT_AI_PROVIDER` in `.env` matches the key you added, then run the command from step 4 again |
+| Few or no jobs | On **Jobs**, lower **Minimum match**. Check `locations` in `config/agent.yml`. The app covers Java and backend jobs in India only |
+| It didn't search this morning | The app and the computer must be on at 08:00 India time. Press **Search now** instead |

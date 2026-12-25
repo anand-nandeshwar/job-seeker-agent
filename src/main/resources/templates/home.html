@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Home')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<h1>Your job search</h1>
+<meta http-equiv="refresh" content="5" th:if="${run != null and run.status.name() == 'RUNNING'}">
+<p class="notice warn" th:unless="${aiOn}">AI is off. Matching runs on rules, and company research, web discovery and tailored resumes are unavailable. The user guide explains how to turn on Claude or OpenAI.</p>
+<p class="notice warn" th:unless="${#lists.isEmpty(missing)}">Not set yet: <span th:text="${#strings.listJoin(missing, ', ')}"></span>. Add them in config/agent.yml, then restart the app. Until then they are left out of the scores, and you answer them yourself when you apply.</p>
+<div class="stats" th:if="${resume}">
+  <div><b th:text="${open}"></b>open jobs on file</div><div><b th:text="${relevant}"></b>relevant to you</div>
+  <div><b th:text="${pending}"></b><a href="/applications">waiting for approval</a></div><div><b th:text="${applied}"></b>applied</div>
+</div>
+<div class="grid">
+  <section class="card">
+    <h2>1. Resume</h2>
+    <p th:if="${resume}">Using <b th:text="${resume.originalFilename}"></b>. <a href="/profile">See your profile</a></p>
+    <p th:unless="${resume}">Everything starts from your resume. PDF, DOC, DOCX or TXT.</p>
+    <form th:action="@{/resume}" method="post" enctype="multipart/form-data">
+      <label for="resume" th:text="${resume} ? 'Upload a newer version' : 'Choose your resume'"></label><input id="resume" type="file" name="file" accept=".pdf,.doc,.docx,.txt" required>
+      <button>Upload</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>2. Company list (optional)</h2>
+    <p><span th:text="${listed} == 0 ? 'No list. I find employers on my own.' : ${listed} + ' companies are searched first.'"></span> <a href="/companies">Manage companies</a></p>
+  </section>
+  <section class="card">
+    <h2>3. Search</h2>
+    <th:block th:if="${run}">
+      <p><span th:text="${@view.words(run.status)}"></span> <span class="muted" th:text="${@view.time(run.startedAt)}"></span>
+        <a th:if="${run.reportMarkdown}" th:href="@{/reports/{id}(id=${run.id})}">Read the report</a></p>
+      <p class="bad" th:if="${run.error}" th:text="${run.error}"></p>
+    </th:block>
+    <form th:action="@{/search}" method="post"><button th:disabled="${resume == null or (run != null and run.status.name() == 'RUNNING')}">Search now</button></form>
+  </section>
+</div>
+<section class="card" th:if="${run != null and run.status.name() != 'COMPLETED'}">
+  <h2>Progress</h2>
+  <table><tr th:each="p : ${run.phases()}"><td th:text="${p.name()}"></td><td th:text="${@view.words(p.status())}"></td><td class="muted" th:text="${p.detail()}"></td></tr></table>
+</section>
+<th:block th:unless="${#lists.isEmpty(top)}"><h2>Best opportunities</h2><div th:replace="~{layout :: jobtable(${top})}"></div><p><a href="/jobs">See all jobs</a></p></th:block>
+</main>
+</body>
+</html>

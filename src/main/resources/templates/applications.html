@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Applications')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<h1>Applications</h1>
+<p>I prepare applications; you approve each one and submit it yourself. <a href="/applications/export">Download as Excel</a></p>
+<p th:if="${#lists.isEmpty(applications)}">Nothing here yet. Jobs with a match of 80 or more are prepared automatically after a search, or open a job and choose "Prepare application".</p>
+<div class="scroll" th:unless="${#lists.isEmpty(applications)}"><table><thead><tr><th>Position</th><th>Company</th><th>Status</th><th class="n">Match</th><th class="n">Overall</th><th>Applied</th><th>Follow up</th><th>Updated</th></tr></thead>
+<tr th:each="a : ${applications}"><td><a th:href="@{/applications/{id}(id=${a.id})}" th:text="${a.job.title}"></a></td><td th:text="${a.job.company.name}"></td><td th:text="${a.status.label}"></td><td class="n" th:text="${@view.number(a.job.matchScore)}"></td><td class="n" th:text="${@view.number(a.job.overallScore)}"></td><td th:text="${a.appliedAt} ? ${@view.date(a.appliedAt)} : ''"></td><td th:text="${a.followUpOn}"></td><td class="muted" th:text="${@view.time(a.updatedAt)}"></td></tr></table></div>
+</main>
+</body>
+</html>

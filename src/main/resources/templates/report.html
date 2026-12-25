@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Report')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<p><a th:href="@{/reports/{id}/markdown(id=${run.id})}">Download as Markdown</a></p>
+<article class="card scroll" th:utext="${html}"></article>
+</main>
+</body>
+</html>

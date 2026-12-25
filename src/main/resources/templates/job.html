@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Job')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<h1 th:text="${job.title}"></h1>
+<p><b th:text="${job.company.name}"></b>, <span th:text="${job.location} ?: 'location not stated'"></span>. <span th:text="${job.status.label}" th:classappend="${job.status.name() == 'OPEN' ? 'good' : 'warn'}"></span><span class="muted">, posted <span th:text="${@view.date(job.postedAt)}"></span>. Source: <span th:text="${job.sourceLabel()}"></span></span></p>
+<p>
+  <a class="button plain" th:href="${job.url}" target="_blank" rel="noopener noreferrer">Open the posting</a>
+</p>
+<div class="row" th:if="${tracked}"><p><a class="button" th:href="@{/applications/{id}(id=${tracked.id})}" th:text="'Application: ' + ${tracked.status.label}"></a></p></div>
+<section class="card" th:unless="${job.descriptionComplete}"><h2>Add the job description</h2>
+  <p>The job came without one. Open the posting, copy the whole description and paste it here. Then I can score the job.</p>
+  <form th:action="@{/jobs/{id}/description(id=${job.id})}" method="post"><label for="d">Job description</label><textarea id="d" name="description" required></textarea><button>Save and score</button></form></section>
+<div th:unless="${tracked}">
+  <form th:if="${job.descriptionComplete}" th:action="@{/jobs/{id}/prepare(id=${job.id})}" method="post" class="inline"><button>Prepare application</button></form>
+  <form th:action="@{/jobs/{id}/track(id=${job.id})}" method="post" class="inline"><button class="plain">Shortlist only</button></form>
+</div>
+<div class="grid" th:if="${card}">
+  <section class="card"><h2>Overall opportunity: <span th:text="${@view.number(card.overall())}"></span></h2>
+    <table><tr><td>Resume match (40%)</td><td class="n" th:text="${@view.number(card.match().score())}"></td></tr><tr><td>Company quality (30%)</td><td class="n" th:text="${@view.number(card.company())}"></td></tr><tr><td>Compensation (15%)</td><td class="n" th:text="${@view.number(card.compensation())}"></td></tr><tr><td>Career growth (10%)</td><td class="n" th:text="${@view.number(card.careerGrowth())}"></td></tr><tr><td>Location fit (5%)</td><td class="n" th:text="${@view.number(card.location())}"></td></tr></table>
+    <p class="warn" th:unless="${#lists.isEmpty(card.unknownFactors())}">Unknown factors are left out and the rest re-weighted, so this score rests on <span th:text="${#numbers.formatPercent(card.coverage(), 1, 0)}"></span> of the weights.</p></section>
+  <section class="card"><h2>Resume match: <span th:text="${card.match().label()}"></span></h2>
+    <table><tr th:each="c : ${card.match().criteria()}" th:if="${c.category().weight > 0}"><td><span th:text="${c.category().label}"></span> (<span th:text="${c.category().weight}"></span>%)<br><span class="muted" th:text="${c.detail()}"></span></td><td class="n" th:text="${c.score() == null ? 'n/a' : @view.number(c.score())}"></td></tr>
+    <tr th:if="${card.match().penalty() > 0}"><td>Penalty for missing must-haves</td><td class="n" th:text="'-' + ${card.match().penalty()}"></td></tr></table>
+    <p class="warn" th:if="${card.match().limit() != null}" th:text="${card.match().limit()}"></p>
+    <p class="muted">Requirements read by <span th:text="${job.analysisEngine}"></span>. <span th:text="${card.match().experience()}"></span>.</p></section>
+  <section class="card"><h2>Skills</h2>
+    <p><b class="good">You have:</b> <span th:text="${#lists.isEmpty(card.match().matching())} ? 'none found' : ${#strings.listJoin(card.match().matching(), ', ')}"></span></p>
+    <p><b class="bad">Missing must-haves:</b> <span th:text="${#lists.isEmpty(card.match().missingMandatory())} ? 'none' : ${#strings.listJoin(card.match().missingMandatory(), ', ')}"></span></p>
+    <p><b class="warn">Missing extras:</b> <span th:text="${#lists.isEmpty(card.match().missingOptional())} ? 'none' : ${#strings.listJoin(card.match().missingOptional(), ', ')}"></span></p>
+    <p><b>Salary:</b> <span th:text="${job.salaryText} ?: 'Not disclosed'"></span></p>
+    <p th:unless="${#lists.isEmpty(analysis.risks())}"><b>Risks:</b> <span th:text="${#strings.listJoin(analysis.risks(), '; ')}"></span></p></section>
+</div>
+<section class="card" data-gap><h2>Company</h2>
+  <p><span th:text="${job.company.modelLabel()}"></span>, <span th:text="${job.company.tierLabel()}"></span><span th:if="${job.company.tier}">, <span th:text="${@view.words(job.company.tierConfidence)}"></span> confidence</span>. <span th:text="${job.company.tierJustification}"></span></p>
+  <p th:unless="${assessment}" class="muted">Not researched yet, so quality and tier are unknown.</p>
+  <th:block th:if="${assessment}">
+    <div class="scroll"><table><tr><th>Criterion</th><th class="n">Score</th><th>Basis</th><th>Sources</th></tr><tr th:each="r : ${assessment.ratings()}"><td th:text="${r.criterion().label} + ' (' + ${r.criterion().weight} + '%)'"></td><td class="n" th:text="${r.score() == null ? 'Unknown' : r.score()}"></td><td th:text="${r.rationale()}"></td><td><a th:each="u,i : ${r.sourceUrls()}" th:href="${u}" target="_blank" rel="noopener noreferrer" th:text="${i.count} + ' '"></a></td></tr></table></div>
+    <h3 th:unless="${#lists.isEmpty(assessment.facts())}">Verified facts</h3><ul><li th:each="f : ${assessment.facts()}"><span th:text="${f.statement()}"></span> <a th:href="${f.sourceUrl()}" target="_blank" rel="noopener noreferrer">source</a></li></ul>
+    <h3 th:unless="${#lists.isEmpty(assessment.opinions())}">Opinions, not verified</h3><ul><li th:each="o : ${assessment.opinions()}" th:text="${o}"></li></ul>
+  </th:block></section>
+<section class="card"><h2>Job description</h2><div class="pre" th:text="${job.description}"></div></section>
+</main>
+</body>
+</html>

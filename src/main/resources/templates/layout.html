@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | Job Seeker Agent'">Job Seeker Agent</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<th:block th:fragment="nav">
+  <nav>
+    <strong>Job Seeker Agent</strong>
+    <a href="/">Home</a><a href="/profile">Profile</a><a href="/jobs">Jobs</a><a href="/companies">Companies</a><a href="/applications">Applications</a><a href="/reports">Reports</a>
+    <form th:action="@{/logout}" method="post"><button class="plain small">Sign out</button></form>
+  </nav>
+</th:block>
+<th:block th:fragment="notices">
+  <p class="notice good" role="status" th:if="${message}" th:text="${message}"></p>
+  <p class="notice bad" role="alert" th:if="${error}" th:text="${error}"></p>
+</th:block>
+<div class="scroll" th:fragment="jobtable(list)">
+  <table>
+    <thead><tr><th>Position</th><th>Company</th><th>Tier</th><th class="n">Overall</th><th class="n">Match</th><th class="n">Quality</th><th>Location</th><th>Experience</th><th>Salary</th><th>Posted</th></tr></thead>
+    <tbody><tr th:each="j : ${list}" th:with="card=${j.scoreCard()}">
+      <td><a th:href="@{/jobs/{id}(id=${j.id})}" th:text="${j.title}"></a></td>
+      <td><span th:text="${j.company.name}"></span><br><span class="muted" th:text="${j.company.modelLabel()}"></span></td>
+      <td th:text="${j.company.tierLabel()}"></td>
+      <td class="n"><b th:text="${@view.number(j.overallScore)}"></b><br><span class="muted" th:if="${card.coverage() < 1}" th:title="${card.unknownLabel()}" th:text="${#numbers.formatPercent(card.coverage(), 1, 0)} + ' known'"></span></td>
+      <td class="n" th:text="${@view.number(j.matchScore)}"></td>
+      <td class="n" th:text="${@view.number(j.company.qualityScore)}"></td>
+      <td th:text="${j.location} ?: 'Not stated'"></td>
+      <td th:text="${j.analysis().experienceLabel()}"></td>
+      <td th:text="${j.salaryText} ?: 'Not disclosed'"></td>
+      <td th:text="${@view.date(j.postedAt)}"></td>
+    </tr></tbody>
+  </table>
+</div>
+</body>
+</html>

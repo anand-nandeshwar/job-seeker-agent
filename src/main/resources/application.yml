@@ -1,0 +1,71 @@
+spring:
+  application.name: job-seeker-agent
+  threads.virtual.enabled: true
+  config.import: "optional:file:./config/agent.yml"
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:${agent.data-dir}/db/agent;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    username: ${DB_USER:agent}
+    password: ${DB_PASSWORD:agent}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: none
+  servlet.multipart:
+    max-file-size: 10MB
+    max-request-size: 10MB
+server:
+  # Loopback only: this app holds a resume and salary data.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  servlet.session:
+    timeout: 8h
+    cookie: { http-only: true, same-site: strict }
+management:
+  endpoints.web.exposure.include: health,info
+  endpoint.health.probes.enabled: true
+logging.file.name: ${agent.data-dir}/logs/agent.log
+
+agent:
+  data-dir: ${AGENT_DATA_DIR:./data}
+  security:
+    username: ${AGENT_UI_USER:agent}
+    # Blank: a random password is generated once and written to <data-dir>/ui-password.txt
+    password: ${AGENT_UI_PASSWORD:}
+  ai:
+    # claude or openai. Resume text is sent only to the one chosen here.
+    provider: ${AGENT_AI_PROVIDER:claude}
+    # auto = on when a key is set: ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN for claude, OPENAI_API_KEY for openai
+    # on = also use an `ant auth login` profile (claude only); off = never use AI
+    mode: ${AGENT_AI_MODE:auto}
+    # Blank: claude-opus-5-6 for claude, gpt-6.2-sol for openai
+    model: ${AGENT_AI_MODEL:}
+    effort: medium
+    base-url: ${AGENT_AI_BASE_URL:}
+    # Hard stop per search run, counting input + output tokens. Remaining AI steps are skipped and reported.
+    max-tokens-per-run: 2000000
+    max-jobs-analysed-per-run: 25
+    max-companies-researched-per-run: 8
+    max-web-searches-per-request: 6
+  search:
+    schedule-enabled: true
+    cron: "0 0 8 * * *"
+    zone: Asia/Kolkata
+    fresh-days: 15
+    initial-report-size: 30
+    daily-report-size: 20
+    company-research-ttl-days: 30
+    request-delay-millis: 250
+  application:
+    # Applications are prepared automatically from this Resume Match Score upwards; submission always needs approval.
+    auto-prepare-min-match: 80
+    max-auto-prepared-per-run: 5
+    follow-up-days: 7
+  # Personal details belong in config/agent.yml, never here. Until set, prepared applications list them as "you must answer".
+  preferences:
+    locations: []
+    accept-remote-india: true
+    last-ctc-lpa: ""
+    expected-ctc-lpa:
+    preferred-min-lpa:
+    preferred-max-lpa:
+    notice-period: ""
+    work-authorization: ""

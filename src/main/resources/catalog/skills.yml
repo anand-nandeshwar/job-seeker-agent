@@ -1,0 +1,89 @@
+# name | category | aliases (case-insensitive; "re:" = case-sensitive regex) | implies
+# Categories map to the Resume Match criteria. OTHER carries no weight of its own but a missing mandatory skill is still penalised.
+- { name: Java, category: BACKEND, aliases: [java, core java, "java 8", "java 11", "java 17", "java 21", jdk, j2ee, java ee, jakarta ee], implies: [Object-Oriented Design] }
+- { name: Concurrency, category: BACKEND, aliases: [multithreading, multi-threading, multi-threaded, multithreaded, concurrency, concurrent programming] }
+- { name: JVM Tuning, category: BACKEND, aliases: [jvm, garbage collection, gc tuning], implies: [Java] }
+- { name: Performance Optimization, category: BACKEND, aliases: [performance optimization, performance optimisation, performance tuning, performance engineering, low latency, low-latency] }
+- { name: Data Structures & Algorithms, category: BACKEND, aliases: [data structures, algorithms] }
+- { name: Object-Oriented Design, category: BACKEND, aliases: [object oriented, object-oriented, oop, oops, ood] }
+- { name: Unit Testing, category: BACKEND, aliases: [junit, mockito, tdd, test-driven, unit testing, unit tests, automated testing] }
+- { name: Kotlin, category: BACKEND, aliases: [kotlin] }
+- { name: Scala, category: BACKEND, aliases: [scala] }
+- { name: Python, category: BACKEND, aliases: [python] }
+- { name: Go, category: BACKEND, aliases: [golang, "re:\\bGo(?=\\s*(?:[,/).;]|or\\b|and\\b|lang))"] }
+- { name: Node.js, category: BACKEND, aliases: [node.js, nodejs, nestjs, express.js] }
+- { name: C#/.NET, category: BACKEND, aliases: ["c#", .net, asp.net, dotnet] }
+- { name: C/C++, category: BACKEND, aliases: [c++, "c/c++"] }
+- { name: Rust, category: BACKEND, aliases: ["re:\\bRust\\b"] }
+- { name: Ruby, category: BACKEND, aliases: [ruby, ruby on rails] }
+- { name: PHP, category: BACKEND, aliases: [php, laravel] }
+- { name: Spring Framework, category: SPRING_MICROSERVICES, aliases: [spring, spring framework, spring mvc, spring cloud, spring webflux], implies: [Java] }
+- { name: Spring Boot, category: SPRING_MICROSERVICES, aliases: [spring boot, springboot], implies: [Spring Framework, Java] }
+- { name: Spring Data JPA, category: SPRING_MICROSERVICES, aliases: [spring data, spring data jpa, jpa], implies: [Java] }
+- { name: Hibernate, category: SPRING_MICROSERVICES, aliases: [hibernate], implies: [Spring Data JPA, Java] }
+- { name: REST APIs, category: SPRING_MICROSERVICES, aliases: [rest api, rest apis, restful, "re:\\bREST\\b", web services, api development, api design] }
+- { name: GraphQL, category: SPRING_MICROSERVICES, aliases: [graphql] }
+- { name: gRPC, category: SPRING_MICROSERVICES, aliases: [grpc] }
+- { name: Microservices, category: SPRING_MICROSERVICES, aliases: [microservices, microservice, micro-services, micro services, service-oriented architecture] }
+- { name: System Design, category: ARCHITECTURE, aliases: [system design, high-level design, high level design, low-level design, low level design, hld, lld, "design and architecture", software architecture, technical architecture, solution architecture, architectural, architected] }
+- { name: Design Patterns, category: ARCHITECTURE, aliases: [design patterns, solid principles, solid design] }
+- { name: Distributed Systems, category: ARCHITECTURE, aliases: [distributed systems, distributed system, distributed computing, distributed applications] }
+- { name: Event-Driven Architecture, category: ARCHITECTURE, aliases: [event-driven, event driven, event sourcing, cqrs] }
+- { name: Scalability & Resilience, category: ARCHITECTURE, aliases: [scalability, scalable systems, high availability, highly available, fault tolerance, fault-tolerant, resilience, large-scale systems, large scale systems] }
+- { name: Multi-tenancy, category: ARCHITECTURE, aliases: [multi-tenancy, multi-tenant, multitenant, multitenancy] }
+- { name: Domain-Driven Design, category: ARCHITECTURE, aliases: [domain-driven, domain driven, ddd] }
+- { name: Kafka, category: DATA_MESSAGING, aliases: [kafka] }
+- { name: Google Pub/Sub, category: DATA_MESSAGING, aliases: [pub/sub, pubsub, pub sub] }
+- { name: RabbitMQ, category: DATA_MESSAGING, aliases: [rabbitmq, activemq, jms] }
+- { name: AWS SQS/SNS, category: DATA_MESSAGING, aliases: ["re:\\bSQS\\b", "re:\\bSNS\\b"] }
+- { name: SQL, category: DATA_MESSAGING, aliases: [sql, relational databases, relational database, rdbms] }
+- { name: PostgreSQL, category: DATA_MESSAGING, aliases: [postgresql, postgres], implies: [SQL] }
+- { name: MySQL, category: DATA_MESSAGING, aliases: [mysql], implies: [SQL] }
+- { name: Oracle Database, category: DATA_MESSAGING, aliases: [oracle db, oracle database, pl/sql], implies: [SQL] }
+- { name: NoSQL, category: DATA_MESSAGING, aliases: [nosql, no-sql] }
+- { name: MongoDB, category: DATA_MESSAGING, aliases: [mongodb], implies: [NoSQL] }
+- { name: Cassandra, category: DATA_MESSAGING, aliases: [cassandra], implies: [NoSQL] }
+- { name: DynamoDB, category: DATA_MESSAGING, aliases: [dynamodb], implies: [NoSQL] }
+- { name: Redis, category: DATA_MESSAGING, aliases: [redis], implies: [NoSQL] }
+- { name: Elasticsearch, category: DATA_MESSAGING, aliases: [elasticsearch, elastic search, opensearch], implies: [NoSQL] }
+- { name: Spark, category: DATA_MESSAGING, aliases: [apache spark, pyspark, "re:\\bSpark\\b"] }
+- { name: Flink, category: DATA_MESSAGING, aliases: [flink] }
+- { name: Snowflake, category: DATA_MESSAGING, aliases: [snowflake] }
+- { name: AWS, category: CLOUD_DEVOPS, aliases: [aws, amazon web services], implies: [Cloud Platforms] }
+- { name: GCP, category: CLOUD_DEVOPS, aliases: [gcp, google cloud], implies: [Cloud Platforms] }
+- { name: Azure, category: CLOUD_DEVOPS, aliases: [microsoft azure, "re:\\bAzure\\b(?!\\s+(?:AD|Active))"], implies: [Cloud Platforms] }
+- { name: Cloud Platforms, category: CLOUD_DEVOPS, aliases: [cloud platforms, cloud-native, cloud native, public cloud, cloud services, cloud infrastructure] }
+- { name: Docker, category: CLOUD_DEVOPS, aliases: [docker, containers, containerization, containerized] }
+- { name: Kubernetes, category: CLOUD_DEVOPS, aliases: [kubernetes, k8s, eks, gke, aks], implies: [Docker] }
+- { name: Terraform, category: CLOUD_DEVOPS, aliases: [terraform, infrastructure as code, cloudformation] }
+- { name: CI/CD, category: CLOUD_DEVOPS, aliases: [ci/cd, "ci / cd", continuous integration, continuous delivery, continuous deployment, github actions, gitlab ci] }
+- { name: Jenkins, category: CLOUD_DEVOPS, aliases: [jenkins], implies: [CI/CD] }
+- { name: Observability, category: CLOUD_DEVOPS, aliases: [observability, monitoring, prometheus, grafana, datadog, opentelemetry, elk, splunk, new relic] }
+- { name: Linux, category: CLOUD_DEVOPS, aliases: [linux, unix] }
+- { name: Spring Security, category: SECURITY, aliases: [spring security], implies: [Authentication & Authorization] }
+- { name: OAuth 2.0, category: SECURITY, aliases: [oauth, oauth2, "oauth 2.0", "oauth2.0"], implies: [Authentication & Authorization] }
+- { name: OpenID Connect, category: SECURITY, aliases: [openid connect, openid, oidc], implies: [Authentication & Authorization] }
+- { name: SAML, category: SECURITY, aliases: [saml], implies: [SSO] }
+- { name: JWT, category: SECURITY, aliases: [jwt, json web token, json web tokens] }
+- { name: SSO, category: SECURITY, aliases: [sso, single sign-on, single sign on] }
+- { name: IAM, category: SECURITY, aliases: ["re:\\bIAM\\b", identity and access management, identity management, access management], implies: [Authentication & Authorization] }
+- { name: Authentication & Authorization, category: SECURITY, aliases: [authentication, authorization, authorisation, access control, rbac] }
+- { name: Microsoft Entra ID, category: SECURITY, aliases: [entra id, azure ad, azure active directory, entra], implies: [IAM] }
+- { name: SCIM, category: SECURITY, aliases: [scim] }
+- { name: Application Security, category: SECURITY, aliases: [application security, appsec, secure coding, owasp, cybersecurity, cyber security, security engineering] }
+- { name: Technical Leadership, category: LEADERSHIP, aliases: [technical leadership, tech lead, technical lead, team lead, lead a team, leading a team, led a team, team leadership, engineering leadership] }
+- { name: Mentoring, category: LEADERSHIP, aliases: [mentor, mentoring, mentored, mentorship, coaching] }
+- { name: Code Review, category: LEADERSHIP, aliases: [code review, code reviews] }
+- { name: Stakeholder Management, category: LEADERSHIP, aliases: [stakeholder management, stakeholders, cross-functional] }
+- { name: LLM Integration, category: OTHER, aliases: [llm, llms, large language models, generative ai, genai, gen ai, claude, openai] }
+- { name: RAG, category: OTHER, aliases: ["re:\\bRAG\\b", retrieval augmented generation, retrieval-augmented generation, vector database] }
+- { name: AI Agents, category: OTHER, aliases: [ai agents, agentic, agentic ai, langchain, langgraph] }
+- { name: Model Context Protocol, category: OTHER, aliases: [model context protocol, "re:\\bMCP\\b"] }
+- { name: Machine Learning, category: OTHER, aliases: [machine learning, deep learning, pytorch, tensorflow] }
+- { name: JavaScript/TypeScript, category: OTHER, aliases: [javascript, typescript] }
+- { name: React, category: OTHER, aliases: [react, react.js, reactjs] }
+- { name: Angular, category: OTHER, aliases: [angular] }
+- { name: Android, category: OTHER, aliases: [android] }
+- { name: iOS, category: OTHER, aliases: ["re:\\biOS\\b", swift, objective-c] }
+- { name: Salesforce, category: OTHER, aliases: [apex, salesforce development, salesforce developer] }
+- { name: SAP, category: OTHER, aliases: ["re:\\bSAP\\b", abap] }

@@ -1,0 +1,10 @@
+# Used only when AI is off. With AI on, roles are derived from the resume itself.
+- { title: Senior Java Backend Engineer, minYears: 5, skills: [Java, Spring Boot, REST APIs, Microservices, SQL], growth: Staff Engineer or Technical Lead, duties: Design and build backend services end to end }
+- { title: Senior Software Engineer (Distributed Systems), minYears: 6, skills: [Java, Distributed Systems, Concurrency, Kafka, Scalability & Resilience], growth: Staff or Principal Engineer, duties: Build high-throughput distributed services }
+- { title: Backend Technical Lead, minYears: 8, evidence: LEADERSHIP, skills: [Java, Spring Boot, System Design, Technical Leadership, Mentoring], growth: Architect or Engineering Manager, duties: Lead design and delivery for a backend team }
+- { title: Microservices / Solution Architect, minYears: 10, evidence: ARCHITECTURE, skills: [System Design, Microservices, Distributed Systems, Cloud Platforms, Design Patterns], growth: Principal Architect, duties: Own architecture across several services or teams }
+- { title: Staff Backend Engineer, minYears: 9, evidence: ARCHITECTURE, skills: [Java, System Design, Distributed Systems, Technical Leadership, Performance Optimization], growth: Principal Engineer, duties: Set technical direction across teams }
+- { title: Identity & Access Management Engineer, minYears: 5, skills: [Java, OAuth 2.0, OpenID Connect, SAML, IAM], growth: Security Architect, duties: Build authentication and authorization platforms }
+- { title: Security Product Engineer, minYears: 5, skills: [Java, Application Security, Authentication & Authorization, Microservices, Cloud Platforms], growth: Security Architect, duties: Build cybersecurity products }
+- { title: Cloud / Platform Engineer, minYears: 6, skills: [Kubernetes, Docker, CI/CD, Cloud Platforms, Terraform], growth: Platform Architect, duties: Build internal developer platforms }
+- { title: AI Integration / Agentic AI Engineer, minYears: 5, skills: [LLM Integration, AI Agents, RAG, Model Context Protocol, REST APIs], growth: AI Platform Architect, duties: Integrate LLMs and agents into enterprise products }

@@ -1,0 +1,26 @@
+Asha Verma
+asha.verma@example.com | +91 98765 43210
+
+Summary
+Backend engineer with 10 years of experience building enterprise security products.
+
+Technical Skills
+Java 17, Spring Boot, Spring Security, Hibernate, REST APIs, Microservices, Kafka, PostgreSQL, Redis, Elasticsearch, AWS, Docker, Kubernetes, Jenkins, OAuth 2.0, SAML, Terraform
+
+Professional Experience
+Technical Lead, Example Security Pvt Ltd, 2019 - Present
+Led a team of 6 engineers building an identity platform in Java and Spring Boot.
+Designed microservices with Kafka for event-driven provisioning, serving 2 million users.
+Reduced login latency by 40% through JVM tuning and Redis caching in Java services.
+Built SSO with SAML and OAuth 2.0 using Spring Security.
+Mentored junior engineers and ran code reviews.
+Deployed Spring Boot services on AWS with Docker and Kubernetes.
+Senior Software Engineer, Sample Systems, 2015 - 2019
+Developed REST APIs in Java and Spring Boot with PostgreSQL and Hibernate.
+Architected a multi-tenant reporting service on distributed systems principles.
+
+Education
+B.E. Computer Science, Pune University
+
+Certifications
+AWS Certified Developer

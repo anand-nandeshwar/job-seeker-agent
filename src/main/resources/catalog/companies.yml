@@ -1,0 +1,37 @@
+# Starting points only, checked on 2026-12-25 to have a public job-board feed. Business model is a hint until researched.
+# Discovery adds more; an uploaded company list is searched first.
+- { name: Razorpay, model: FINTECH, provider: GREENHOUSE, slug: razorpaysoftwareprivatelimited }
+- { name: Rubrik, model: PRODUCT, provider: GREENHOUSE, slug: rubrik }
+- { name: Elastic, model: PRODUCT, provider: GREENHOUSE, slug: elastic }
+- { name: MongoDB, model: PRODUCT, provider: GREENHOUSE, slug: mongodb }
+- { name: Databricks, model: SAAS, provider: GREENHOUSE, slug: databricks }
+- { name: Druva, model: SAAS, provider: GREENHOUSE, slug: druva }
+- { name: Datadog, model: SAAS, provider: GREENHOUSE, slug: datadog }
+- { name: HackerRank, model: SAAS, provider: GREENHOUSE, slug: hackerrank }
+- { name: Cloudflare, model: SAAS, provider: GREENHOUSE, slug: cloudflare }
+- { name: Okta, model: SAAS, provider: GREENHOUSE, slug: okta }
+- { name: Coinbase, model: FINTECH, provider: GREENHOUSE, slug: coinbase }
+- { name: Stripe, model: FINTECH, provider: GREENHOUSE, slug: stripe }
+- { name: Twilio, model: SAAS, provider: GREENHOUSE, slug: twilio }
+- { name: New Relic, model: SAAS, provider: GREENHOUSE, slug: newrelic }
+- { name: Sumo Logic, model: SAAS, provider: GREENHOUSE, slug: sumologic }
+- { name: GitLab, model: SAAS, provider: GREENHOUSE, slug: gitlab }
+- { name: Zscaler, model: CYBERSECURITY, provider: GREENHOUSE, slug: zscaler }
+- { name: Groww, model: FINTECH, provider: GREENHOUSE, slug: groww }
+- { name: SentinelOne, model: CYBERSECURITY, provider: GREENHOUSE, slug: sentinellabs }
+- { name: HighRadius, model: SAAS, provider: GREENHOUSE, slug: highradius }
+- { name: CRED, model: FINTECH, provider: LEVER, slug: cred }
+- { name: Paytm, model: FINTECH, provider: LEVER, slug: paytm }
+- { name: Meesho, model: PRODUCT, provider: LEVER, slug: meesho }
+- { name: MindTickle, model: SAAS, provider: LEVER, slug: mindtickle }
+- { name: Atlan, model: SAAS, provider: ASHBY, slug: atlan }
+- { name: Thoughtworks, model: CONSULTING, provider: ASHBY, slug: thoughtworks }
+- { name: Sarvam AI, model: STARTUP, provider: ASHBY, slug: sarvam }
+- { name: Tekion, model: SAAS, provider: ASHBY, slug: tekion }
+- { name: Snowflake, model: SAAS, provider: ASHBY, slug: snowflake }
+- { name: Notion, model: SAAS, provider: ASHBY, slug: notion }
+- { name: Freshworks, model: SAAS, provider: SMARTRECRUITERS, slug: Freshworks }
+- { name: Experian, model: PRODUCT, provider: SMARTRECRUITERS, slug: Experian }
+- { name: Nagarro, model: SERVICES, provider: SMARTRECRUITERS, slug: Nagarro1 }
+- { name: Swiggy, model: PRODUCT, provider: SMARTRECRUITERS, slug: swiggy }
+- { name: Bosch Global Software, model: GCC, provider: SMARTRECRUITERS, slug: BoschGroup }

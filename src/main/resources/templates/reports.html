@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Reports')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<h1>Search reports</h1>
+<p th:if="${#lists.isEmpty(runs)}">No searches yet.</p>
+<table th:unless="${#lists.isEmpty(runs)}"><thead><tr><th>Started</th><th>Kind</th><th>Status</th><th class="n">New jobs</th><th>Report</th></tr></thead>
+<tr th:each="r : ${runs}"><td th:text="${@view.time(r.startedAt)}"></td><td th:text="${@view.words(r.triggerType)}"></td><td th:text="${@view.words(r.status)}"></td><td class="n" th:text="${r.stats()?.added()}"></td><td><a th:if="${r.reportMarkdown}" th:href="@{/reports/{id}(id=${r.id})}">Read</a></td></tr></table>
+</main>
+</body>
+</html>

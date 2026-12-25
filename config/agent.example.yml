@@ -1,0 +1,19 @@
+# Copy to config/agent.yml and fill in your own details. config/agent.yml is ignored by git, so they stay on your computer.
+agent:
+  ai:
+    # To use OpenAI, set AGENT_AI_PROVIDER=openai and OPENAI_API_KEY in the environment, or in .env with Docker.
+    mode: auto          # auto | on | off. Use "on" with an `ant auth login` sign-in for Claude.
+  search:
+    schedule-enabled: true
+    cron: "0 0 8 * * *" # every day at 08:00
+    zone: Asia/Kolkata
+  # Anything left empty is left out of the scores, and you answer it yourself when you apply.
+  preferences:
+    locations: []            # for example [Mumbai, Chennai]
+    accept-remote-india: true
+    last-ctc-lpa: ""         # your last yearly salary in lakhs, for example "12"
+    expected-ctc-lpa:        # what you ask for in lakhs, a number such as 18
+    preferred-min-lpa:       # the lowest you would accept, such as 15
+    preferred-max-lpa:       # the top of your range, such as 20
+    notice-period: ""        # for example "60 days"
+    work-authorization: ""   # for example "Indian citizen"
