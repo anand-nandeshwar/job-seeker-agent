@@ -5,7 +5,7 @@
 <th:block th:replace="~{layout :: nav('jobs')}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
-<div class="head"><div><h1>Jobs</h1><p class="lead"><span th:text="${total}"></span> <span th:text="${total == 1 ? 'job' : 'jobs'}"></span>, best overall score first<span th:if="${total > 200}">. Showing 200</span>.</p></div><a class="button plain" href="#add">Add jobs yourself</a></div>
+<div class="head"><div><h1>Jobs</h1><p class="lead"><span th:text="${total}"></span> <span th:text="${total == 1 ? 'job' : 'jobs'}"></span>. Best first, with older postings lower<span th:if="${total > 200}">. Showing 200</span>.</p></div><a class="button plain" href="#add">Add jobs yourself</a></div>
 <form class="card filter" method="get">
   <div><label for="q">Search</label><input id="q" name="q" type="search" th:value="${q}" placeholder="Title, company or city"></div>
   <div><label for="m">Minimum match</label><input id="m" name="minMatch" type="number" min="0" max="100" th:value="${minMatch}"></div>

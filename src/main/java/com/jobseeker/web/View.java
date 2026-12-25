@@ -2,6 +2,7 @@ package com.jobseeker.web;
 
 import com.jobseeker.application.ApplicationStatus;
 import com.jobseeker.config.AgentProperties;
+import com.jobseeker.match.Ranking;
 import com.jobseeker.search.SearchRun;
 import java.time.Clock;
 import java.time.Instant;
@@ -17,10 +18,12 @@ import org.springframework.stereotype.Component;
 public class View {
     private final ZoneId zone;
     private final Clock clock;
+    private final Ranking ranking;
 
-    public View(AgentProperties properties, Clock clock) {
+    public View(AgentProperties properties, Clock clock, Ranking ranking) {
         this.zone = ZoneId.of(properties.search().zone());
         this.clock = clock;
+        this.ranking = ranking;
     }
 
     public String date(Instant i) {
@@ -36,6 +39,10 @@ public class View {
         if (i == null) return "Posting date unknown";
         long days = ChronoUnit.DAYS.between(LocalDate.ofInstant(i, zone), LocalDate.now(clock.withZone(zone)));
         return days < 0 || days > 30 ? "Posted " + date(i) : days == 0 ? "Posted today" : days == 1 ? "Posted yesterday" : "Posted " + days + " days ago";
+    }
+
+    public boolean old(Instant postedAt) {
+        return ranking.old(postedAt);
     }
 
     public String number(Double d) {

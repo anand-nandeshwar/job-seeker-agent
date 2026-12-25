@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -250,5 +251,39 @@ class AgentFlowTest {
         mvc.perform(post("/jobs/" + bare.getId() + "/description").param("description", text).with(user("me")).with(csrf())).andExpect(redirectedUrl("/jobs/" + bare.getId()));
         assertThat(jobs.findById(bare.getId()).orElseThrow().getMatchScore()).isGreaterThanOrEqualTo(80);
         mvc.perform(get("/").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.containsString("Not set yet")));
+    }
+
+    @Test
+    @Order(95)
+    void savedSettingsReachScoresAndOnlyUnapprovedApplications() throws Exception {
+        JobApplication sent = applications.all().stream().filter(a -> a.getAppliedAt() != null).findFirst().orElseThrow();
+        JobApplication waiting = applications.all().stream().filter(a -> a.getStatus() == ApplicationStatus.APPROVAL_PENDING).findFirst().orElseThrow();
+        assertThat(job("1").scoreCard().location()).isNull();
+
+        mvc.perform(post("/settings").param("locations", "Pune").param("expectedCtc", "a lot").param("noticePeriod", "47 days").with(user("me")).with(csrf()))
+                .andExpect(redirectedUrl("/settings")).andExpect(flash().attributeExists("error", "form"));
+        mvc.perform(post("/settings").param("expectedCtc", "10").param("minimumCtc", "12").with(user("me")).with(csrf())).andExpect(flash().attributeExists("error"));
+        assertThat(applications.get(waiting.getId()).getPackageHash()).isEqualTo(waiting.getPackageHash());
+
+        mvc.perform(post("/settings").param("locations", "Pune, pune, Chennai").param("remote", "true").param("expectedCtc", "18").param("noticePeriod", "47 days")
+                .with(user("me")).with(csrf())).andExpect(redirectedUrl("/settings")).andExpect(flash().attributeExists("message"));
+        mvc.perform(get("/settings").with(user("me"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("\"Pune, Chennai\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("47 days")));
+        assertThat(job("1").scoreCard().location()).isEqualTo(100);
+        JobApplication updated = applications.get(waiting.getId());
+        assertThat(updated.getStatus()).isEqualTo(ApplicationStatus.APPROVAL_PENDING);
+        assertThat(updated.pack().answers()).contains(new com.jobseeker.application.ApplicationPackage.Answer("Notice period", "47 days"));
+        assertThatThrownBy(() -> applications.approve(waiting.getId(), waiting.getPackageHash(), "me")).hasMessageContaining("changed");
+        assertThat(applications.get(sent.getId()).getPackageHash()).isEqualTo(sent.getPackageHash());
+    }
+
+    @Test
+    @Order(96)
+    void filtersApplications() throws Exception {
+        String applied = "/applications/" + applications.all().stream().filter(a -> a.getAppliedAt() != null).findFirst().orElseThrow().getId();
+        mvc.perform(get("/applications?show=applied").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.containsString(applied)));
+        mvc.perform(get("/applications?show=waiting").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(applied))));
+        mvc.perform(get("/applications?show=closed").with(user("me"))).andExpect(content().string(org.hamcrest.Matchers.containsString("Nothing in this group")));
+        mvc.perform(get("/applications?show=nonsense").with(user("me"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString(applied)));
     }
 }

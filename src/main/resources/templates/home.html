@@ -10,12 +10,12 @@
 <p class="lead" th:if="${resume}">The best openings for your resume, and what needs you next.</p>
 <p class="lead" th:unless="${resume}">Upload your resume, run a search, and get a ranked list of jobs with prepared applications.</p>
 
-<section class="card next" th:if="${pending > 0}"><div><h2 th:text="${pending == 1 ? '1 application needs your approval' : pending + ' applications need your approval'}"></h2><p>Check the resume, cover letter and answers. Nothing is sent when you approve.</p></div><a class="button" href="/applications">Review applications</a></section>
-<section class="card next" th:if="${pending == 0 and ready > 0}"><div><h2 th:text="${ready == 1 ? '1 application is ready to send' : ready + ' applications are ready to send'}"></h2><p>Apply on the employer's page, then record the confirmation here.</p></div><a class="button" href="/applications">Continue</a></section>
+<section class="card next" th:if="${pending > 0}"><div><h2 th:text="${pending == 1 ? '1 application needs your approval' : pending + ' applications need your approval'}"></h2><p>Check the resume, cover letter and answers. Nothing is sent when you approve.</p></div><a class="button" href="/applications?show=waiting">Review applications</a></section>
+<section class="card next" th:if="${pending == 0 and ready > 0}"><div><h2 th:text="${ready == 1 ? '1 application is ready to send' : ready + ' applications are ready to send'}"></h2><p>Apply on the employer's page, then record the confirmation here.</p></div><a class="button" href="/applications?show=waiting">Continue</a></section>
 
 <div class="card stats" th:if="${resume}">
   <a href="/jobs?minMatch=0"><b th:text="${open}"></b>open jobs on file</a><a href="/jobs"><b th:text="${relevant}"></b>relevant to you</a>
-  <a href="/applications"><b th:text="${pending}"></b>waiting for approval</a><a href="/applications"><b th:text="${applied}"></b>applied</a>
+  <a href="/applications?show=waiting"><b th:text="${pending}"></b>waiting for approval</a><a href="/applications?show=applied"><b th:text="${applied}"></b>applied</a>
 </div>
 
 <div class="split">
@@ -61,12 +61,12 @@
   </section>
   <section class="card" th:if="${not aiOn or not #lists.isEmpty(missing)}">
     <h2>Get better results</h2>
-    <p class="sm" th:unless="${#lists.isEmpty(missing)}"><b class="warn">Not set yet:</b> <span th:text="${#strings.listJoin(missing, ', ')}"></span>. Add them in config/agent.yml, then restart the app. Until then they are left out of the scores, and you answer them yourself when you apply.</p>
+    <p class="sm" th:unless="${#lists.isEmpty(missing)}"><b class="warn">Not set yet:</b> <span th:text="${#strings.listJoin(missing, ', ')}"></span>. <a href="/settings">Add them in Settings</a>. Until then they are left out of the scores, and you answer them yourself when you apply.</p>
     <p class="sm" th:unless="${aiOn}"><b class="warn">AI is off.</b> Matching runs on fixed rules, without company research, web discovery or tailored resumes. The user guide explains how to turn on Claude or OpenAI.</p>
   </section>
 </div>
 </div>
-<div class="mobile-only"><form th:action="@{/logout}" method="post"><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12h-9"/></svg>Sign out</button></form></div>
+<div class="mobile-only"><a class="button plain" href="/settings">Settings</a><form th:action="@{/logout}" method="post"><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12h-9"/></svg>Sign out</button></form></div>
 </main>
 </body>
 </html>

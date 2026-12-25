@@ -34,7 +34,7 @@ class Errors {
     private static String back(HttpServletRequest request) {
         String path = URI.create(request.getRequestURI()).getPath();
         if (path.matches("/(applications|jobs)/[0-9a-f-]{36}/\\w[\\w-]*")) return path.substring(0, path.lastIndexOf('/'));
-        for (String page : new String[] {"/applications", "/jobs", "/companies", "/reports"}) {
+        for (String page : new String[] {"/applications", "/jobs", "/companies", "/reports", "/settings"}) {
             if (path.startsWith(page + "/") || path.equals(page) && "POST".equals(request.getMethod())) return page;
         }
         return "/";

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class PackageBuilderTest {
     private final ClaimGuard guard = new ClaimGuard(TestSupport.catalog());
-    private final PackageBuilder builder = new PackageBuilder(TestSupport.NO_AI, guard, TestSupport.properties());
+    private final PackageBuilder builder = new PackageBuilder(TestSupport.NO_AI, guard, TestSupport.preferences());
 
     @Test
     void removesEverythingTheResumeDoesNotSupport() {

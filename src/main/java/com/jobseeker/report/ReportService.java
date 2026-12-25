@@ -12,6 +12,7 @@ import com.jobseeker.job.JobPosting;
 import com.jobseeker.job.JobPosting.Status;
 import com.jobseeker.job.JobPostingRepository;
 import com.jobseeker.match.JobAnalysis;
+import com.jobseeker.match.Ranking;
 import com.jobseeker.match.ScoreCard;
 import com.jobseeker.resume.CandidateProfile;
 import com.jobseeker.resume.ResumeVersion;
@@ -49,13 +50,16 @@ public class ReportService {
     private final JobApplicationRepository applications;
     private final Clock clock;
     private final AgentProperties properties;
+    private final Ranking ranking;
 
-    public ReportService(JobPostingRepository jobs, CompanyRepository companies, JobApplicationRepository applications, Clock clock, AgentProperties properties) {
+    public ReportService(JobPostingRepository jobs, CompanyRepository companies, JobApplicationRepository applications, Clock clock, AgentProperties properties,
+                         Ranking ranking) {
         this.jobs = jobs;
         this.companies = companies;
         this.applications = applications;
         this.clock = clock;
         this.properties = properties;
+        this.ranking = ranking;
     }
 
     /** The facts that make a job worth mentioning again when they change. */
@@ -66,7 +70,7 @@ public class ReportService {
     public String write(SearchRun run, ResumeVersion resume, Stats stats, List<Coverage> coverage) {
         List<JobPosting> live = jobs.findLive();
         List<JobPosting> relevant = live.stream().filter(j -> j.getMatchScore() != null && j.getMatchScore() >= RELEVANT)
-                .sorted(Comparator.comparing(JobPosting::getOverallScore).reversed()).toList();
+                .sorted(ranking.bestFirst()).toList();
         List<JobPosting> fresh = relevant.stream().filter(j -> j.getFirstReportedAt() == null).toList();
         List<JobPosting> changed = relevant.stream().filter(j -> j.getFirstReportedAt() != null && !state(j).equals(j.getReportedState())).toList();
         List<JobPosting> repeated = relevant.stream().filter(j -> j.getFirstReportedAt() != null && state(j).equals(j.getReportedState())).toList();
@@ -83,7 +87,7 @@ public class ReportService {
         roles(md, resume.roles());
         companySummary(md, run, all, stats);
         md.line("## D. Best job opportunities");
-        md.line("Ranked by Overall Opportunity Score. Factors nobody could verify are left out of a score and named next to it.");
+        md.line("Ranked by Overall Opportunity Score, with postings older than 30 days moved down. Factors nobody could verify are left out of a score and named next to it.");
         if (top.isEmpty()) md.line("No new relevant openings in this run.");
         if (!top.isEmpty()) table(md, top);
         top.forEach(j -> detail(md, j));

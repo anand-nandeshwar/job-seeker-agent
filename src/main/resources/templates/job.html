@@ -18,6 +18,7 @@
   <form th:unless="${tracked}" th:action="@{/jobs/{id}/track(id=${job.id})}" method="post"><button class="plain">Shortlist only</button></form>
   <a class="button plain" th:href="${job.url}" target="_blank" rel="noopener noreferrer">Open the posting</a>
 </div>
+<p class="notice warn" th:if="${@view.old(job.postedAt)}">This was posted more than six months ago, so it ranks lower in your lists. Check that the employer is still hiring before you spend time on it.</p>
 <section class="card" th:unless="${job.descriptionComplete}"><h2>Add the job description</h2>
   <p>The job came without one. Open the posting, copy the whole description and paste it here. Then I can score the job.</p>
   <form th:action="@{/jobs/{id}/description(id=${job.id})}" method="post"><label for="d">Job description</label><textarea id="d" name="description" required></textarea><button>Save and score</button></form></section>

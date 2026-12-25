@@ -16,6 +16,7 @@
       <a href="/companies" th:attr="aria-current=${active == 'companies' ? 'page' : null}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M14 10h4a1 1 0 0 1 1 1v9M3 20h18M8 8h3M8 12h3M8 16h3"/></svg>Companies</a>
       <a href="/applications" th:attr="aria-current=${active == 'applications' ? 'page' : null}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8zM14 4v4h4M9.5 14l2 2 3.5-4"/></svg>Applications<span class="count" th:if="${waiting != null and waiting > 0}" th:text="${waiting}" title="Waiting for you"></span></a>
       <a href="/reports" th:attr="aria-current=${active == 'reports' ? 'page' : null}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Reports</a>
+      <a class="wide" href="/settings" th:attr="aria-current=${active == 'settings' ? 'page' : null}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</a>
     </nav>
     <form th:action="@{/logout}" method="post"><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12h-9"/></svg>Sign out</button></form>
   </div>
@@ -45,7 +46,7 @@
       <p><b th:text="${j.company.name}"></b> <span class="muted" th:text="${j.company.modelLabel()}"></span> <span class="badge good" th:if="${j.company.tier}" th:text="${j.company.tierLabel()}"></span></p>
       <div class="meta"><span th:text="${j.location} ?: 'Location not stated'"></span><span th:text="'Experience: ' + ${#strings.toLowerCase(j.analysis().experienceLabel())}"></span><span class="good" th:if="${j.salaryText}" th:text="${j.salaryText}"></span></div>
     </div>
-    <div class="r"><span><span th:text="'Match ' + ${@view.number(j.matchScore)}"></span><span th:if="${card.coverage() < 1}" th:title="${card.unknownLabel()}" th:text="', ' + ${#numbers.formatPercent(card.coverage(), 1, 0)} + ' known'"></span></span><br><span th:text="${@view.posted(j.postedAt)}"></span></div>
+    <div class="r"><span><span th:text="'Match ' + ${@view.number(j.matchScore)}"></span><span th:if="${card.coverage() < 1}" th:title="${card.unknownLabel()}" th:text="', ' + ${#numbers.formatPercent(card.coverage(), 1, 0)} + ' known'"></span></span><br><span th:text="${@view.posted(j.postedAt)}"></span><th:block th:if="${@view.old(j.postedAt)}"><br><span class="badge warn">Old posting</span></th:block></div>
   </article>
 </section>
 </body>

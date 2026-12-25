@@ -3,7 +3,8 @@ package com.jobseeker.match;
 import com.jobseeker.company.Company;
 import com.jobseeker.company.CompanyAssessment;
 import com.jobseeker.company.QualityCriterion;
-import com.jobseeker.config.AgentProperties;
+import com.jobseeker.config.AgentProperties.Preferences;
+import com.jobseeker.config.UserPreferences;
 import com.jobseeker.job.JobPosting;
 import com.jobseeker.job.Locations;
 import com.jobseeker.match.JobAnalysis.Requirement;
@@ -45,12 +46,12 @@ public class Scorer {
 
     private final SkillCatalog catalog;
     private final Locations locations;
-    private final AgentProperties.Preferences preferences;
+    private final UserPreferences user;
 
-    public Scorer(SkillCatalog catalog, Locations locations, AgentProperties properties) {
+    public Scorer(SkillCatalog catalog, Locations locations, UserPreferences user) {
         this.catalog = catalog;
         this.locations = locations;
-        this.preferences = properties.preferences();
+        this.user = user;
     }
 
     public ScoreCard score(JobPosting job, JobAnalysis analysis, CandidateProfile profile, Company company) {
@@ -174,6 +175,7 @@ public class Scorer {
     }
 
     Double compensation(Double maxLpa) {
+        Preferences preferences = user.current();
         if (maxLpa == null || preferences.expectedCtcLpa() == null || preferences.preferredMinLpa() == null) return null;
         double expected = preferences.expectedCtcLpa();
         double floor = preferences.preferredMinLpa();

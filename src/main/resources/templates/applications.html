@@ -6,7 +6,9 @@
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
 <div class="head"><div><h1>Applications</h1><p class="lead">I prepare applications; you approve each one and submit it yourself.</p></div><a class="button plain" href="/applications/export">Download as Excel</a></div>
-<section class="card empty" th:if="${#lists.isEmpty(applications)}"><h2>Nothing here yet</h2><p>Jobs with a match of 80 or more are prepared automatically after a search, or <a href="/jobs">open a job</a> and choose "Prepare application".</p></section>
+<nav class="tabs" th:unless="${total == 0}" aria-label="Filter"><a th:each="c : ${counts}" th:href="@{/applications(show=${#strings.toLowerCase(c.key.name())})}" th:attr="aria-current=${c.key == chosen ? 'page' : null}"><span th:text="${c.key.label}"></span> <b th:text="${c.value}"></b></a></nav>
+<section class="card empty" th:if="${total > 0 and #lists.isEmpty(applications)}"><h2>Nothing in this group</h2><p th:if="${chosen.name() == 'APPLIED'}">After you apply on the employer's page, open the application here, enter the confirmation and press "I have applied".</p><p><a href="/applications">Show all applications</a></p></section>
+<section class="card empty" th:if="${total == 0}"><h2>Nothing here yet</h2><p>Jobs with a match of 80 or more are prepared automatically after a search, or <a href="/jobs">open a job</a> and choose "Prepare application".</p></section>
 <section class="card list" th:unless="${#lists.isEmpty(applications)}"><article class="item" th:each="a : ${applications}"><span th:replace="~{layout :: ring(${a.job.overallScore}, 'Overall', '')}"></span>
   <div><a class="t" th:href="@{/applications/{id}(id=${a.id})}" th:text="${a.job.title}"></a><p><b th:text="${a.job.company.name}"></b></p>
     <div class="meta"><span th:text="'Match ' + ${@view.number(a.job.matchScore)}"></span><span th:if="${a.appliedAt}" th:text="'Applied ' + ${@view.date(a.appliedAt)}"></span><span class="warn" th:if="${a.followUpOn}" th:text="'Follow up on ' + ${a.followUpOn}"></span></div></div>

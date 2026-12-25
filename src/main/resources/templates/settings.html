@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Settings')}"></head>
+<body>
+<th:block th:replace="~{layout :: nav('settings')}"></th:block>
+<main>
+<th:block th:replace="~{layout :: notices}"></th:block>
+<h1>Settings</h1>
+<p class="lead">Used to score jobs and to fill in application answers. Leave a field empty if you prefer to answer it yourself each time. Saved on this computer; with AI on, your cities are also used to look for employers on the web.</p>
+<form th:action="@{/settings}" method="post">
+<div class="grid">
+<section class="card"><h2>Where you want to work</h2>
+  <label for="locations">Cities</label><input id="locations" name="locations" th:value="${form.locations}" placeholder="Mumbai, Chennai" aria-describedby="h1"><p class="hint" id="h1">Separate them with commas.</p>
+  <label class="check"><input type="checkbox" name="remote" value="true" th:checked="${form.remote}">I would work remotely in India</label>
+</section>
+<section class="card"><h2>Salary, in lakhs a year</h2>
+  <label for="lastCtc">Last salary</label><input id="lastCtc" name="lastCtc" th:value="${form.lastCtc}" placeholder="12" maxlength="200">
+  <label for="expectedCtc">Expected salary</label><input id="expectedCtc" name="expectedCtc" inputmode="decimal" th:value="${form.expectedCtc}" placeholder="18">
+  <label for="minimumCtc">Lowest salary you would accept</label><input id="minimumCtc" name="minimumCtc" inputmode="decimal" th:value="${form.minimumCtc}" placeholder="15" aria-describedby="h2"><p class="hint" id="h2">Only used for scoring. It never appears in an application.</p>
+</section>
+<section class="card"><h2>Application answers</h2>
+  <label for="noticePeriod">Notice period</label><input id="noticePeriod" name="noticePeriod" th:value="${form.noticePeriod}" placeholder="60 days" maxlength="200">
+  <label for="workAuthorization">Work authorization</label><input id="workAuthorization" name="workAuthorization" th:value="${form.workAuthorization}" placeholder="Indian citizen" maxlength="200">
+</section>
+</div>
+<button>Save settings</button>
+<p class="hint">Saving scores your jobs again and updates applications that still wait for approval. Applications you already approved stay as they are.</p>
+</form>
+</main>
+</body>
+</html>
