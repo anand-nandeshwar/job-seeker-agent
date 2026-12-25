@@ -28,7 +28,7 @@ agent:
   data-dir: ${AGENT_DATA_DIR:./data}
   security:
     username: ${AGENT_UI_USER:agent}
-    # Blank: a random password is generated once and written to <data-dir>/ui-password.txt
+    # Blank: the fixed password for local use, "jobseeker". Never host the app with it.
     password: ${AGENT_UI_PASSWORD:}
   ai:
     # claude or openai. Resume text is sent only to the one chosen here.

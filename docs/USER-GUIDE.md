@@ -39,7 +39,7 @@ Open `.env` in a text editor such as Notepad:
 | Setting | What to enter |
 |---|---|
 | `DB_PASSWORD` | Any password. You won't need to type it again |
-| `AGENT_UI_PASSWORD` | The password you will sign in with |
+| `AGENT_UI_PASSWORD` | Leave it empty to use the standard password, `jobseeker` |
 
 Leave the other lines as they are. You can [turn on AI](#4-turn-on-ai-optional) in the app later.
 
@@ -51,7 +51,7 @@ Never share `.env` or `config/agent.yml`. They hold your passwords and salary.
 docker compose up -d --build
 ```
 
-The first start downloads what it needs and can take several minutes. Then open http://127.0.0.1:8080 and sign in. The username is `agent`, and the password is the `AGENT_UI_PASSWORD` you chose. If the page doesn't open, wait a minute and try again.
+The first start downloads what it needs and can take several minutes. Then open http://127.0.0.1:8080 and sign in. The username is `agent` and the password is `jobseeker`, unless you set another in `AGENT_UI_PASSWORD`. Everyone who has this guide knows the standard password, so keep the app on your own computer. If the page doesn't open, wait a minute and try again.
 
 ## 4. Turn on AI (optional)
 
@@ -200,7 +200,7 @@ After you change `.env` or get a newer version of the project, run the command f
 | "Cannot connect to the Docker daemon", or a similar message | Open Docker Desktop, wait until it is running, and try again |
 | The page doesn't open | Wait a minute, then try again. If it still fails, run `docker compose logs agent` and read the last lines |
 | "port is already allocated" | Another program uses port 8080. Close it, or change `127.0.0.1:8080:8080` to `127.0.0.1:8090:8080` in `docker-compose.yml` and open http://127.0.0.1:8090 |
-| The username or password is wrong | The username is `agent`. The password is in `.env`. If you changed it there, run the command from step 3 again |
+| The username or password is wrong | Use `agent` and `jobseeker`. If you set `AGENT_UI_PASSWORD` in `.env`, use that one, and run the command from step 3 again after changing it |
 | "Not set yet" on the Home page | Open **Settings**, fill in what it names and press **Save settings** |
 | An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |
 | "AI is off" on the Home page | Open **Settings**, tick **Use AI** under **AI** and press **Save AI settings** |
