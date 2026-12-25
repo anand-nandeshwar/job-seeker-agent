@@ -22,11 +22,21 @@ The app now reads a resume of any profession with AI, takes the job titles from 
 
 Today the app is for one person on their own computer. A portal for everyone needs:
 
-- [ ] Sign-up, and each person's resume, jobs and applications kept separate
+- [ ] User accounts, with each person's resume, jobs, applications and settings kept separate. This comes first: today the stored data belongs to no one, so everyone who signed in would see the same resume
+- [ ] Each user's API keys kept separately and encrypted
+- [ ] Sign in with Google, tested on `http://localhost:8080` before hosting
+- [ ] Remove the standard local password (`agent` / `jobseeker`) before the app is hosted
+- [ ] Sign in with LinkedIn, after Google
+- [ ] A way for people to delete their account and data
+- [ ] A domain with HTTPS, a privacy policy and terms of use
 - [ ] Hosting, backups and a security review
 - [ ] Compliance with India's data protection law
 - [ ] A licence from the job search services for public use
 - [ ] A trial with 10 to 20 people
+
+**Needed for the sign-ins:** an app registered in the [Google Cloud Console](https://console.cloud.google.com/) and one in the [LinkedIn Developer Portal](https://www.linkedin.com/developers/apps) with the product [Sign in with LinkedIn using OpenID Connect](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2). Each gives a client ID and a client secret. Keep the secrets out of git.
+
+Both sign-ins give only the person's name, email and photo. LinkedIn sign-in does not give access to LinkedIn jobs.
 
 To decide first: where to host it, the budget, and who pays for AI, since users of a public portal won't bring their own key.
 

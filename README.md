@@ -16,7 +16,7 @@ A private web app that runs on your own computer. It reads your resume, finds jo
 
 ## Start it
 
-You need Java 21 and Maven. To use Docker instead, see [Docker with PostgreSQL](#docker-with-postgresql).
+You need Java 21 and Maven. To use Docker instead, see [Docker image](#docker-image) or [Docker with PostgreSQL](#docker-with-postgresql).
 
 ```powershell
 mvn package -DskipTests
@@ -26,10 +26,10 @@ mvn package -DskipTests
 java -jar target/job-seeker-agent.jar
 ```
 
-1. Open http://127.0.0.1:8080. The user name is `agent`. The password is created on the first start and saved in `data/ui-password.txt`.
+1. Open http://127.0.0.1:8080. Sign in with the user name `agent` and the password `jobseeker`.
 2. Upload your resume (PDF, DOC, DOCX or TXT). The original file is never changed.
 3. Open **Settings** and enter your cities, salary, notice period and work authorization.
-4. Optional: [turn AI on](#turn-ai-on), or upload a list of companies to search first.
+4. Optional: [turn AI on](#turn-ai-on), add your Adzuna ID and key under **Job search service**, or upload a list of companies to search first. For work outside software, AI and Adzuna are both needed in practice.
 5. Press **Search now** on **Home**. A full search takes a few minutes. Then read the report.
 
 After that it searches every day at 08:00 India time, as long as the app is running.
@@ -82,21 +82,61 @@ Saving the page scores your jobs again and updates the answers in applications t
 | `AGENT_AI_PROVIDER` | `claude` or `openai` |
 | `AGENT_AI_MODE` | `auto` (on when a key is set), `on` or `off` |
 | `AGENT_AI_MODEL` | Another model of the same provider. Leave it empty for the default |
-| `AGENT_UI_PASSWORD` | Choose your own password |
+| `AGENT_UI_PASSWORD` | Your own password instead of `jobseeker` |
 | `AGENT_DATA_DIR` | Where data is kept. Use an absolute path, or one that starts with `./` |
 | `SERVER_PORT` | Default 8080 |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Use PostgreSQL instead of the built-in database |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Adzuna credentials, used before those saved in the app |
 
+### Docker image
+
+One container with the built-in database. It needs only Docker. Build it from the project folder:
+
+```powershell
+docker build -t job-seeker-agent .
+```
+
+```powershell
+docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data job-seeker-agent
+```
+
+Open http://127.0.0.1:8080 and sign in as `agent` with `jobseeker`. Keep `127.0.0.1:` in the command, so that only your computer can reach the app. If port 8080 is busy, use `127.0.0.1:8085:8080` and open port 8085.
+
+Stop it with `docker stop job-seeker` and start it again with `docker start job-seeker`. To update, build the new version, run `docker rm -f job-seeker` and run the `docker run` command again. Your data stays in the `jobseeker-data` volume.
+
+#### Publish the image
+
+The image holds only the built app. Your resume, keys and settings are not in it. Replace `yourname` with your Docker Hub username, and create the repository as private first if it should not be public:
+
+```powershell
+docker login
+```
+
+```powershell
+docker tag job-seeker-agent yourname/job-seeker-agent:0.1.0
+```
+
+```powershell
+docker push yourname/job-seeker-agent:0.1.0
+```
+
+Others run the `docker run` command above with `yourname/job-seeker-agent:0.1.0` as the image name. This builds for the kind of computer you build on. To cover both Intel or AMD computers and Apple Silicon Macs, publish with one command instead:
+
+```powershell
+docker buildx build --platform linux/amd64,linux/arm64 -t yourname/job-seeker-agent:0.1.0 --push .
+```
+
+The image is for use on each person's own computer. Don't host it as a website: it has one user and a password that everyone knows.
+
 ### Docker with PostgreSQL
 
-Copy `.env.example` to `.env`, set the two passwords, then run:
+Copy `.env.example` to `.env`, set `DB_PASSWORD`, then run:
 
 ```powershell
 docker compose up -d --build
 ```
 
-Open http://127.0.0.1:8080 and sign in as `agent` with the `AGENT_UI_PASSWORD` you chose. Turn AI on in **Settings**, or set a key in `.env`. Docker can't use an `ant` sign-in.
+Open http://127.0.0.1:8080 and sign in as `agent` with `jobseeker`, or the `AGENT_UI_PASSWORD` you set. Turn AI on in **Settings**, or set a key in `.env`. Docker can't use an `ant` sign-in.
 
 ## Where jobs come from
 
@@ -138,11 +178,11 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 - "Applied" needs both your approval and a confirmation that you type in.
 - The same job can't be applied to twice.
 - Every status change is kept in a history.
-- The app listens only on this computer and requires a password.
+- The app listens only on this computer and requires a password. The standard one, `jobseeker`, is the same for everyone, so never make the app reachable by others with it. With `docker run`, publish the port as `-p 127.0.0.1:8080:8080`.
 
 ## Your data
 
-Everything is stored in `data/`, which git ignores. With Docker, it is in the two Docker volumes instead, and `docker compose down -v` deletes it for good.
+Everything is stored in `data/`, which git ignores. With Docker, it is in Docker volumes instead: `jobseeker-data` for the single image, and two volumes with Docker Compose. `docker volume rm jobseeker-data` or `docker compose down -v` deletes it for good.
 
 It holds your resume, salary details and any keys you saved. Keys are not encrypted, and the pages show only their last four characters. Protect these files, and remove the keys in **Settings** before you pass the computer on.
 
