@@ -6,9 +6,12 @@
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
 <h1>Settings</h1>
-<p class="lead">Used to score jobs and to fill in application answers. Leave a field empty if you prefer to answer it yourself each time. Saved on this computer; with AI on, your cities are also used to look for employers on the web.</p>
+<p class="lead">Used to find and score jobs and to fill in application answers. Leave a field empty if you prefer to answer it yourself each time. Saved on this computer; with AI on, your job titles and cities are also used to look for employers on the web.</p>
 <form th:action="@{/settings}" method="post">
 <div class="grid">
+<section class="card"><h2>Jobs to look for</h2>
+  <label for="jobTitles">Job titles</label><textarea id="jobTitles" name="jobTitles" rows="6" th:text="${form.jobTitles}" placeholder="Frontend Developer" aria-describedby="h0"></textarea><p class="hint" id="h0">One per line. They come from your resume until you change them. Clear the box to use the resume's titles again.</p>
+</section>
 <section class="card"><h2>Where you want to work</h2>
   <label for="locations">Cities</label><input id="locations" name="locations" th:value="${form.locations}" placeholder="Mumbai, Chennai" aria-describedby="h1"><p class="hint" id="h1">Separate them with commas.</p>
   <label class="check"><input type="checkbox" name="remote" value="true" th:checked="${form.remote}">I would work remotely in India</label>

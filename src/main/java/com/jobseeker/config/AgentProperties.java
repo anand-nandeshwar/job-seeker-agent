@@ -80,7 +80,18 @@ public record AgentProperties(
             @Positive Double preferredMinLpa,
             @Positive Double preferredMaxLpa,
             String noticePeriod,
-            String workAuthorization) {
+            String workAuthorization,
+            /** Blank: the titles the resume suggests. */
+            List<String> jobTitles) {
+
+        public Preferences {
+            // Settings saved before job titles existed do not have any.
+            jobTitles = jobTitles == null ? List.of() : List.copyOf(jobTitles);
+        }
+
+        public Preferences withJobTitles(List<String> titles) {
+            return new Preferences(locations, acceptRemoteIndia, lastCtcLpa, expectedCtcLpa, preferredMinLpa, preferredMaxLpa, noticePeriod, workAuthorization, titles);
+        }
 
         /** Settings the user still has to fill in, in words. */
         public List<String> missing() {

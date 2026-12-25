@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /** The emails here are made up from the general shape of portal alerts; they are not copies of real ones. */
 class PortalFileReaderTest {
     private final Locations locations = new Locations(TestSupport.preferences());
-    private final PortalFileReader reader = new PortalFileReader(locations, new JobIntake(null, locations, Clock.systemUTC()));
+    private final PortalFileReader reader = new PortalFileReader(locations, new JobIntake(null, locations, Clock.systemUTC(), TestSupport.targets()));
 
     static byte[] email(String html) {
         return ("From: alerts@example.com\r\nSubject: jobs\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"b\"\r\n\r\n"

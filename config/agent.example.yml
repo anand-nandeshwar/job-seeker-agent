@@ -10,6 +10,7 @@ agent:
   # Easier: leave these empty and use the Settings page in the app. Once you save that page, it replaces these values.
   # Anything left empty is left out of the scores, and you answer it yourself when you apply.
   preferences:
+    job-titles: []           # empty: the titles your resume suggests. For example [Frontend Developer, UI Engineer]
     locations: []            # for example [Mumbai, Chennai]
     accept-remote-india: true
     last-ctc-lpa: ""         # your last yearly salary in lakhs, for example "12"

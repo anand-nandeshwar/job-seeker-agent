@@ -28,7 +28,12 @@ public record ScoreCard(
             String experience,
             int penalty) {}
 
-    public record Criterion(SkillCategory category, Double score, String detail) {}
+    /** weight is null on cards saved before fields had their own weights. */
+    public record Criterion(SkillCategory category, Integer weight, Double score, String detail) {
+        public int share() {
+            return weight == null ? category.weight : weight;
+        }
+    }
 
     public String unknownLabel() {
         return unknownFactors.isEmpty() ? "" : "Not known: " + String.join(", ", unknownFactors);

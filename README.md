@@ -1,12 +1,13 @@
 # Job Seeker Agent
 
-A private web app that runs on your own computer. It reads your resume, finds matching Java, Spring Boot and backend jobs in India, scores them, prepares applications and tracks them. **It never submits an application.** You approve each one, apply on the employer's page, and record the confirmation.
+A private web app that runs on your own computer. It reads your resume, finds software jobs in India that suit it, scores them, prepares applications and tracks them. **It never submits an application.** You approve each one, apply on the employer's page, and record the confirmation.
 
 **New here? Follow the [user guide](docs/USER-GUIDE.md).** It covers installing, your first search and applying, step by step.
 
 ## What it does
 
 - **Finds jobs** on 35 employers' public job feeds, searches every day, and imports your LinkedIn, Naukri and Indeed job alert emails.
+- **Follows your resume.** It looks for the job titles your resume supports: backend, full-stack, frontend, mobile, data, machine learning, testing or DevOps. You can change the titles.
 - **Scores each job** against your resume, and shows the skills you have and lack.
 - **Prepares applications** for the best matches: resume, cover letter and form answers.
 - **Tracks them** from approval to interview, with follow-up dates and an Excel download.
@@ -64,7 +65,9 @@ This suits servers and shared setups. Until you first save the AI section in Set
 
 ## Your settings
 
-Enter your cities, salary, notice period and work authorization on the **Settings** page. The app comes with none of these. While they are blank, it does not guess: they are left out of the scores, and prepared applications list them as questions for you.
+**Job titles** decide which jobs are collected. They come from your resume, and you can change them on the **Settings** page. A title outside the fields the app knows, such as "Scrum Master", collects jobs whose title contains those words, but its scores are less reliable. After changing titles, press **Search now**. The next search also closes jobs that no longer match, except ones with an application.
+
+Enter your cities, salary, notice period and work authorization on the same page. The app comes with none of these. While they are blank, it does not guess: they are left out of the scores, and prepared applications list them as questions for you.
 
 The same values can be set under `preferences` in `config/agent.yml`. They count until you first save the Settings page. After that, only the page counts.
 
@@ -114,6 +117,7 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 
 - Scores are calculated in code, not by the AI. The AI only supplies evidence, and its quotes are checked against the resume and the job description.
 - The overall score is 40% resume match, 30% company quality, 15% salary, 10% career growth and 5% location.
+- The match score is weighted for the field your resume belongs to. Testing skills count most for a tester, for example.
 - A job without a description gets no score, and no application can be prepared for it.
 - Something unknown, such as salary, is left out of the score and disclosed. The coverage percentage shows how much of the score rests on known facts.
 - Older postings move down the lists after 30, 90 and 180 days, but their scores stay the same. Jobs posted more than 180 days ago are marked **Old posting**.

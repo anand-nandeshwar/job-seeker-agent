@@ -36,7 +36,7 @@ public class CompanyResearcher {
 
     public void research(Company company) {
         Research found = ai.research("""
-                You research employers for a senior backend engineer in India. Search the web, preferring the company's own site,
+                You research employers for a software professional in India. Search the web, preferring the company's own site,
                 annual reports, investor pages and credible business press over review sites. Cover: business model and what share is
                 products versus services, main products, parent company, India engineering presence, financial stability, layoffs or
                 restructuring in the last 18 months, engineering culture, pay in India, work-life balance, career growth, technology

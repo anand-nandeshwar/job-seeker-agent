@@ -29,6 +29,7 @@ import com.jobseeker.job.JobPosting;
 import com.jobseeker.job.JobPostingRepository;
 import com.jobseeker.job.RawJob;
 import com.jobseeker.match.ScoringService;
+import com.jobseeker.resume.JobTargets;
 import com.jobseeker.resume.ResumeService;
 import com.jobseeker.search.SearchRun;
 import com.jobseeker.search.SearchRunRepository;
@@ -88,6 +89,7 @@ class AgentFlowTest {
     @MockitoBean BoardClient boards;
     @Autowired MockMvc mvc;
     @Autowired ResumeService resumes;
+    @Autowired JobTargets targets;
     @Autowired SearchService search;
     @Autowired SearchRunRepository runs;
     @Autowired JobPostingRepository jobs;
@@ -298,5 +300,20 @@ class AgentFlowTest {
         String page = mvc.perform(get("/settings").with(user("me"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(page).doesNotContain(key).contains("<b>abcd</b>").contains("500,000");
         mvc.perform(post("/settings/ai").param("on", "true").with(user("me"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Order(98)
+    void jobTitlesComeFromTheResumeUntilTheUserChangesThem() throws Exception {
+        String page = mvc.perform(get("/settings").with(user("me"))).andReturn().getResponse().getContentAsString();
+        assertThat(page).contains("Senior Java Backend Engineer</textarea>".replace("</textarea>", ""));
+        assertThat(targets.current().wants("Data Scientist")).isFalse();
+        mvc.perform(post("/settings").param("jobTitles", "Data Scientist\nJava Developer").with(user("me")).with(csrf()))
+                .andExpect(flash().attribute("message", org.hamcrest.Matchers.containsString("new titles")));
+        assertThat(targets.current().wants("Data Scientist")).isTrue();
+        mvc.perform(post("/settings").param("jobTitles", "x".repeat(90)).with(user("me")).with(csrf())).andExpect(flash().attributeExists("error", "form"));
+        mvc.perform(post("/settings").param("jobTitles", "").with(user("me")).with(csrf())).andExpect(flash().attributeExists("message"));
+        assertThat(targets.current().wants("Data Scientist")).isFalse();
+        mvc.perform(get("/profile").with(user("me"))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("I collect jobs like these")));
     }
 }

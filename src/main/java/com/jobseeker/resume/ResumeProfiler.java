@@ -71,7 +71,7 @@ public class ResumeProfiler {
                     Skill levels: EXPERT = deep, repeated hands-on ownership; STRONG = solid hands-on professional use;
                     WORKING = some professional use; BASIC = brief exposure; MENTIONED = only listed, no demonstrated use.
                     For each skill give the single best supporting quote, preferring project work over a skills list.
-                    Include every distinct technical, architecture, security, cloud, AI and leadership skill.
+                    Include every distinct technical, architecture, security, cloud, frontend, mobile, data, testing, AI and leadership skill.
                     totalYears is total professional software experience, only if stated or clear from the dates.
                     """, AiClient.untrusted("resume", redactContacts(resume)), Draft.class);
             return verified(draft, resume, rules);

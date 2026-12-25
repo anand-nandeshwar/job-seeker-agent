@@ -4,6 +4,7 @@ import com.jobseeker.common.Texts;
 import com.jobseeker.common.UserFacingException;
 import com.jobseeker.company.Company;
 import com.jobseeker.company.CompanyNames;
+import com.jobseeker.resume.JobTargets;
 import com.jobseeker.job.JobPosting.Status;
 import java.time.Clock;
 import java.time.Instant;
@@ -19,36 +20,30 @@ import org.springframework.stereotype.Service;
 /** Stores postings, spots duplicates and closes the ones an employer has taken down. */
 @Service
 public class JobIntake {
-    private static final Pattern ENGINEERING = Pattern.compile(
-            "\\b(engineer|engineering lead|developer|architect|sde|sdet|programmer|tech(?:nical)? lead|member of technical staff|mts|staff|principal|consultant|specialist)\\b", Pattern.CASE_INSENSITIVE);
-    /** Clearly different professions or levels. Everything else is left to the resume match. */
-    private static final Pattern OUT_OF_SCOPE = Pattern.compile(
-            "\\b(intern|internship|trainee|fresher|apprentice|graduate|sales|pre-?sales|account|marketing|recruit\\w*|talent|hr|finance|legal|customer|support|success|"
-                    + "mechanical|electrical|electronics|hardware|civil|embedded|firmware|manufacturing|quality|test|qa|sdet|automation test\\w*|designer|ux|ui|frontend|front-end|front end|"
-                    + "android|ios|mobile|data scientist|analyst|network|field|director|vice president|vp|product manager|program manager|project manager|scrum)\\b", Pattern.CASE_INSENSITIVE);
-    /** Work inside one vendor's product, unless the title also says Java. */
-    private static final Pattern VENDOR_PLATFORM = Pattern.compile(
-            "\\b(servicenow|sap|hybris|abap|salesforce|sfdc|mainframe|peoplesoft|dynamics|sharepoint|guidewire|pega|appian|mulesoft|uipath|rpa|power ?bi|tableau)\\b", Pattern.CASE_INSENSITIVE);
-    private static final Pattern JAVA = Pattern.compile("\\b(java|spring)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern CITY = Pattern.compile("\\b(pune|bangalore|hyderabad|mumbai|chennai|gurgaon|noida|delhi|kolkata|ahmedabad|kochi|remote)\\b");
 
     private final JobPostingRepository jobs;
     private final Locations locations;
     private final Clock clock;
+    private final JobTargets targets;
 
-    public JobIntake(JobPostingRepository jobs, Locations locations, Clock clock) {
+    public JobIntake(JobPostingRepository jobs, Locations locations, Clock clock, JobTargets targets) {
         this.jobs = jobs;
         this.locations = locations;
         this.clock = clock;
+        this.targets = targets;
     }
 
     public boolean wanted(String title, String location) {
-        return wantedTitle(title) && locations.relevant(location);
+        return wantedTitle(title) && suitablePlace(location);
+    }
+
+    public boolean suitablePlace(String location) {
+        return locations.relevant(location);
     }
 
     public boolean wantedTitle(String title) {
-        return title != null && ENGINEERING.matcher(title).find() && !OUT_OF_SCOPE.matcher(title).find()
-                && (!VENDOR_PLATFORM.matcher(title).find() || JAVA.matcher(title).find());
+        return targets.current().wants(title);
     }
 
     public record Synced(List<JobPosting> live, Set<java.util.UUID> added, int closed) {}

@@ -2,24 +2,29 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Profile')}"></head>
 <body>
-<th:block th:replace="~{layout :: nav}"></th:block>
+<th:block th:replace="~{layout :: nav('profile')}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
 <h1>Candidate profile</h1>
-<p th:unless="${profile}">Please <a href="/">upload your resume</a> first.</p>
+<p class="lead">What I read from your resume. If something is missing, add it to the resume and upload it again.</p>
+<section class="card empty" th:unless="${profile}"><h2>No resume yet</h2><p>Please <a href="/">upload your resume</a> first.</p></section>
 <th:block th:if="${profile}">
 <section class="card">
   <h2 th:text="${profile.name()} ?: 'Name not found in the resume'"></h2>
   <p th:text="${profile.headline()}"></p>
-  <p class="muted">Total experience: <span th:text="${profile.totalYears()} ? ${profile.totalYears()} + ' years' : 'not stated'"></span>. Analysis: <span th:text="${profile.engine()}"></span>.</p>
+  <p class="muted">Total experience: <span th:text="${profile.totalYears()} ? ${@view.number(profile.totalYears())} + ' years' : 'not stated'"></span>. Analysis: <span th:text="${profile.engine()}"></span>.</p>
   <p th:if="${resume.changeSummary}"><b>Compared with your previous resume:</b> <span th:text="${resume.changeSummary}"></span></p>
 </section>
 <h2>Recommended positions</h2>
-<div class="scroll"><table><thead><tr><th>Position</th><th>Suitability</th><th class="n">Match</th><th>Why it fits</th><th>Gaps</th><th>Preparation</th><th>What you would do</th><th>Growth</th></tr></thead>
-<tr th:each="r : ${roles}"><td><b th:text="${r.title()}"></b></td><td th:text="${r.fit().label}"></td><td class="n" th:text="${r.matchPercent()} + '%'"></td><td th:text="${r.why()}"></td><td th:text="${#lists.isEmpty(r.missingSkills())} ? 'None' : ${#strings.listJoin(r.missingSkills(), ', ')}"></td><td th:text="${r.preparation()}"></td><td th:text="${r.responsibilities()}"></td><td th:text="${r.growth()}"></td></tr></table></div>
+<p class="muted" th:if="${!#lists.isEmpty(titles)}">I collect jobs like these: <b th:text="${#strings.listJoin(titles, ', ')}"></b>. <a href="/settings">Change the job titles in Settings</a>.</p>
+<p class="notice warn" th:if="${#lists.isEmpty(titles)}">I could not tell from your resume which jobs to look for. <a href="/settings">Add job titles in Settings</a>.</p>
+<section class="card list"><article class="item" th:each="r : ${roles}"><span th:replace="~{layout :: ring(${r.matchPercent() + 0.0}, 'Match', '')}"></span>
+  <div><h3 class="t" th:text="${r.title()}"></h3><p th:text="${r.why()}"></p><p class="muted sm">Gaps: <span th:text="${#lists.isEmpty(r.missingSkills())} ? 'none' : ${#strings.listJoin(r.missingSkills(), ', ')}"></span></p>
+    <details><summary>More about this role</summary><div><p class="sm"><b>What you would do:</b> <span th:text="${r.responsibilities()}"></span></p><p class="sm"><b>Preparation:</b> <span th:text="${r.preparation()}"></span></p><p class="sm"><b>Growth:</b> <span th:text="${r.growth()}"></span></p></div></details></div>
+  <div class="r" th:text="${r.fit().label}"></div></article></section>
 <h2>Skill matrix</h2>
-<div class="scroll"><table><thead><tr><th>Skill</th><th>Level</th><th>Evidence in your resume</th><th>Section</th><th>Area</th></tr></thead>
-<tr th:each="s : ${profile.skills()}"><td><b th:text="${s.skill()}"></b></td><td th:text="${s.level().label}"></td><td th:text="${s.evidence()}"></td><td th:text="${s.section()}"></td><td class="muted" th:text="${s.category().label}"></td></tr></table></div>
+<div class="card scroll"><table><thead><tr><th>Skill</th><th>Level</th><th>Evidence in your resume</th><th>Section</th><th>Area</th></tr></thead>
+<tr th:each="s : ${profile.skills()}"><td><b th:text="${s.skill()}"></b></td><td><span class="badge" th:classappend="${s.level().credit >= 0.8 ? 'good' : ''}" th:text="${s.level().label}"></span></td><td th:text="${s.evidence()}"></td><td th:text="${s.section()}"></td><td class="muted" th:text="${s.category().label}"></td></tr></table></div>
 <div class="grid">
   <section class="card" th:unless="${#lists.isEmpty(profile.employment())}"><h2>Employment</h2><ul><li th:each="e : ${profile.employment()}"><b th:text="${e.title()}"></b> <span th:text="${e.employer()}"></span> <span class="muted" th:text="${e.period()}"></span></li></ul></section>
   <section class="card" th:unless="${#lists.isEmpty(profile.leadership())}"><h2>Leadership evidence</h2><ul><li th:each="e : ${profile.leadership()}" th:text="${e.quote()}"></li></ul></section>
@@ -29,8 +34,8 @@
   <section class="card" th:unless="${#lists.isEmpty(profile.discarded())}"><h2>Left out</h2><p>The AI suggested these, but the resume does not back them up.</p><ul><li th:each="d : ${profile.discarded()}" th:text="${d}"></li></ul></section>
 </div>
 </th:block>
-<h2>Resume versions</h2>
-<table><tr th:each="v : ${versions}"><td th:text="${v.originalFilename}"></td><td class="muted" th:text="${@view.time(v.uploadedAt)}"></td><td th:text="${v.active} ? 'In use' : ''"></td></tr></table>
+<h2 th:unless="${#lists.isEmpty(versions)}">Resume versions</h2>
+<div class="card scroll" th:unless="${#lists.isEmpty(versions)}"><table><tr th:each="v : ${versions}"><td th:text="${v.originalFilename}"></td><td class="muted" th:text="${@view.time(v.uploadedAt)}"></td><td><span class="badge good" th:if="${v.active}">In use</span></td></tr></table></div>
 </main>
 </body>
 </html>

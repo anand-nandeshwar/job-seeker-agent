@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ScoringService {
-    private static final String RULES = "Rules";
+    /** Goes up when the skills list changes, so that descriptions already on file are read again. */
+    private static final String RULES = "Rules, version 2";
+    private static final String ANY_RULES = "Rules";
 
     private final AiClient ai;
     private final JobAnalyzer analyzer;
@@ -35,7 +37,8 @@ public class ScoringService {
 
     private JobPosting score(JobPosting job, ResumeVersion resume, CandidateProfile profile) {
         if (!job.isDescriptionComplete()) return job;
-        if (!job.getContentHash().equals(job.getAnalysisHash())) store(job, analyzer.byRules(job.getDescription()), RULES);
+        boolean outdated = job.getAnalysisEngine() != null && job.getAnalysisEngine().startsWith(ANY_RULES) && !RULES.equals(job.getAnalysisEngine());
+        if (outdated || !job.getContentHash().equals(job.getAnalysisHash())) store(job, analyzer.byRules(job.getDescription()), RULES);
         ScoreCard card = scorer.score(job, job.analysis(), profile, job.getCompany());
         job.setScoreJson(Json.write(card));
         job.setMatchScore(card.match().score());
@@ -45,7 +48,7 @@ public class ScoringService {
     }
 
     public boolean needsAi(JobPosting job) {
-        return RULES.equals(job.getAnalysisEngine()) || !job.getContentHash().equals(job.getAnalysisHash());
+        return job.getAnalysisEngine() == null || job.getAnalysisEngine().startsWith(ANY_RULES) || !job.getContentHash().equals(job.getAnalysisHash());
     }
 
     /** @throws AiUnavailableException when the model gives no usable answer; the rule-based score stays in place */

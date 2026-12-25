@@ -26,9 +26,9 @@ import com.jobseeker.match.Ranking;
 import com.jobseeker.match.ScoringService;
 import com.jobseeker.report.ReportService;
 import com.jobseeker.resume.CandidateProfile;
+import com.jobseeker.resume.JobTargets;
 import com.jobseeker.resume.ResumeService;
 import com.jobseeker.resume.ResumeVersion;
-import com.jobseeker.resume.RoleRecommendation;
 import com.jobseeker.search.RunLog.Coverage;
 import com.jobseeker.search.RunLog.Lead;
 import com.jobseeker.search.RunLog.Phase;
@@ -42,6 +42,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -81,6 +82,7 @@ public class SearchService {
     private final AgentProperties properties;
     private final UserPreferences user;
     private final Ranking ranking;
+    private final JobTargets targets;
     private final AtomicBoolean busy = new AtomicBoolean();
     private final AtomicBoolean rescoreWanted = new AtomicBoolean();
 
@@ -88,7 +90,7 @@ public class SearchService {
                          EmployerDiscovery discovery, BoardClient boards, JobIntake intake, JobPostingRepository jobs, ScoringService scoring,
                          ApplicationService applications, JobApplicationRepository applicationRepository, ReportService reports,
                          SearchRunRepository runs, AiClient ai, Clock clock, AgentProperties properties,
-                         UserPreferences user, Ranking ranking) {
+                         UserPreferences user, Ranking ranking, JobTargets targets) {
         this.resumes = resumes;
         this.companies = companies;
         this.companyRepository = companyRepository;
@@ -107,6 +109,7 @@ public class SearchService {
         this.properties = properties;
         this.user = user;
         this.ranking = ranking;
+        this.targets = targets;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -140,6 +143,9 @@ public class SearchService {
     /** Starts a run in the background. */
     public SearchRun start(SearchRun.Trigger trigger) {
         ResumeVersion resume = resumes.requireActive();
+        if (targets.current().empty()) {
+            throw new UserFacingException("I could not tell from your resume which jobs to look for. Please add job titles under Settings, then search again.");
+        }
         if (!busy.compareAndSet(false, true)) throw new UserFacingException("A search is already running.");
         SearchRun run;
         try {
@@ -205,11 +211,10 @@ public class SearchService {
 
     private void search(SearchRun run, ResumeVersion resume, RunLog out) {
         CandidateProfile profile = resume.profile();
-        List<RoleRecommendation> roles = resume.roles();
         done(run, out, 1, "Read the resume", resume.getOriginalFilename());
         done(run, out, 2, "Build the candidate profile", profile.engine());
         done(run, out, 3, "Create the skill matrix", profile.skills().size() + " skills with evidence");
-        done(run, out, 4, "Find suitable job titles", roles.size() + " titles assessed");
+        done(run, out, 4, "Find suitable job titles", "Collecting jobs for: " + String.join(", ", targets.current().titles()));
 
         List<Company> priority = companyRepository.findByPriorityTrue();
         done(run, out, 5, "Check for a company list", priority.isEmpty() ? "None; discovering employers independently" : priority.size() + " priority companies");
@@ -224,14 +229,14 @@ public class SearchService {
         }
 
         begin(run, out, 7, "Discover more employers");
-        phase(run, out, 7, "Discover more employers", ai.enabled() ? PhaseStatus.DONE : PhaseStatus.PARTIAL, discover(profile, roles, out));
+        phase(run, out, 7, "Discover more employers", ai.enabled() ? PhaseStatus.DONE : PhaseStatus.PARTIAL, discover(profile, out));
 
         // Employers first seen in a job alert may publish the full posting on a feed I can read.
         locateBoards(companyRepository.findAll().stream().filter(c -> c.getOrigin() == Origin.PORTAL && !c.isPriority()).toList());
 
         phase(run, out, 8, "Search career pages and portals", PhaseStatus.RUNNING, "Reading the job feeds. This can take a few minutes");
         searchBoards(companyRepository.findAllByOrderByPriorityDescNameAsc().stream().filter(c -> !c.isPriority()).toList(), out);
-        String topRole = roles.isEmpty() ? "Senior Java Developer" : roles.getFirst().title();
+        String topRole = targets.current().titles().getFirst();
         Portals.links(topRole).forEach((name, link) -> out.coverage.add(new Coverage(name, "Portal", Reach.NOT_SEARCHED,
                 "No public feed for candidates. Import its job alert emails, or open the link and paste interesting jobs into the agent", link)));
         phase(run, out, 8, "Search career pages and portals", PhaseStatus.PARTIAL,
@@ -253,7 +258,7 @@ public class SearchService {
         scoring.rescoreAll(resume);
         done(run, out, 12, "Calculate resume match", out.analysed + " descriptions read by AI, the rest by rules");
         done(run, out, 13, "Calculate overall opportunity", "Unknown factors are left out and disclosed");
-        done(run, out, 14, "Remove duplicate and closed jobs", out.closed + " closed since the last run");
+        done(run, out, 14, "Remove duplicate and closed jobs", out.closed + " closed or no longer matching your job titles since the last run");
         List<JobPosting> ranked = ranked();
         countMatches(ranked);
         done(run, out, 15, "Rank and shortlist", ranked.stream().filter(j -> j.getMatchScore() >= RELEVANT).count() + " relevant positions");
@@ -285,6 +290,8 @@ public class SearchService {
 
     private void searchBoards(List<Company> list, RunLog out) {
         Map<Company, Feed> feeds = new LinkedHashMap<>();
+        // A job the user applied for or is considering stays on file even when the job titles have changed since.
+        Set<String> tracked = applicationRepository.findAll().stream().map(a -> a.getJob().getCompany().getId() + a.getJob().getTitle()).collect(Collectors.toSet());
         // Different platforms at the same time, but only one request at a time to each.
         Map<BoardProvider, List<Company>> byProvider = list.stream().filter(Company::hasBoard)
                 .collect(Collectors.groupingBy(Company::getBoardProvider, LinkedHashMap::new, Collectors.toList()));
@@ -292,7 +299,7 @@ public class SearchService {
             Map<Company, Feed> part = new LinkedHashMap<>();
             for (Company c : group) {
                 try {
-                    part.put(c, new Feed(boards.fetch(c.getBoardProvider(), c.getBoardSlug(), intake::wanted), null));
+                    part.put(c, new Feed(boards.fetch(c.getBoardProvider(), c.getBoardSlug(), (title, place) -> intake.wanted(title, place) || tracked.contains(c.getId() + title) && intake.suitablePlace(place)), null));
                 } catch (BoardClient.BoardException e) {
                     part.put(c, new Feed(null, e.missing() ? "The job feed no longer exists" : e.getMessage()));
                 }
@@ -318,19 +325,19 @@ public class SearchService {
                 out.closed += synced.closed();
                 c.setLastSearchStatus("Searched");
                 out.coverage.add(new Coverage(c.getName(), "Employer job feed (" + c.getBoardProvider().label + ")", Reach.SEARCHED,
-                        synced.live().size() + " engineering openings in India" + (c.isBoardVerified() ? "" : "; the feed matches by name only, please verify the employer"), null));
+                        synced.live().size() + " suitable openings in India" + (c.isBoardVerified() ? "" : "; the feed matches by name only, please verify the employer"), null));
             }
             companyRepository.save(c);
         }
     }
 
-    private String discover(CandidateProfile profile, List<RoleRecommendation> roles, RunLog out) {
+    private String discover(CandidateProfile profile, RunLog out) {
         boolean first = companyRepository.count() == companyRepository.findByPriorityTrue().size();
         companies.ensureStarters();
         String starters = first ? "Starter employers added. " : "";
         if (!ai.enabled()) return starters + "Web discovery needs AI, so only known employers were searched";
         try {
-            EmployerDiscovery.Found found = discovery.discover(profile, roles, user.current().locations(),
+            EmployerDiscovery.Found found = discovery.discover(profile, targets.current().titles(), user.current().locations(),
                     companyRepository.findAll().stream().map(Company::getName).toList());
             for (EmployerDiscovery.Employer e : found.employers()) {
                 long before = companyRepository.count();

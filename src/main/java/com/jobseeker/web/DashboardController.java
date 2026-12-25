@@ -24,6 +24,7 @@ import com.jobseeker.match.Ranking;
 import com.jobseeker.match.ScoringService;
 import com.jobseeker.report.ReportRenderer;
 import com.jobseeker.report.TrackerExport;
+import com.jobseeker.resume.JobTargets;
 import com.jobseeker.resume.ResumeService;
 import com.jobseeker.search.SearchRun;
 import com.jobseeker.search.SearchRunRepository;
@@ -71,13 +72,14 @@ public class DashboardController {
     private final TrackerExport export;
     private final SwitchingAiClient ai;
     private final AiSettings aiSettings;
+    private final JobTargets targets;
     private final PortalImport portals;
     private final PreferenceStore preferences;
     private final Ranking ranking;
 
     public DashboardController(ResumeService resumes, CompanyService companies, CompanyRepository companyRepository, JobPostingRepository jobs,
                                JobIntake intake, ScoringService scoring, ApplicationService applications, SearchService search,
-                               SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, SwitchingAiClient ai, AiSettings aiSettings, PortalImport portals,
+                               SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, SwitchingAiClient ai, AiSettings aiSettings, JobTargets targets, PortalImport portals,
                                PreferenceStore preferences, Ranking ranking) {
         this.resumes = resumes;
         this.companies = companies;
@@ -92,6 +94,7 @@ public class DashboardController {
         this.export = export;
         this.ai = ai;
         this.aiSettings = aiSettings;
+        this.targets = targets;
         this.portals = portals;
         this.preferences = preferences;
         this.ranking = ranking;
@@ -144,6 +147,7 @@ public class DashboardController {
             model.addAttribute("resume", r);
             model.addAttribute("profile", r.profile());
             model.addAttribute("roles", r.roles());
+            model.addAttribute("titles", targets.current().titles());
         });
         model.addAttribute("versions", resumes.history());
         return "profile";
@@ -309,7 +313,7 @@ public class DashboardController {
     @GetMapping("/settings")
     String settings(Model model) {
         // After a mistake the form comes back as it was typed.
-        if (!model.containsAttribute("form")) model.addAttribute("form", SettingsForm.of(preferences.current()));
+        if (!model.containsAttribute("form")) model.addAttribute("form", SettingsForm.of(preferences.current(), targets.current().titles()));
         model.addAttribute("ai", aiSettings.overview());
         return "settings";
     }
@@ -319,16 +323,19 @@ public class DashboardController {
         Preferences old = preferences.current();
         Preferences now;
         try {
-            now = form.toPreferences(old);
+            now = form.toPreferences(old, resumes.active().map(r -> JobTargets.suggested(r.roles())).orElse(List.of()));
         } catch (UserFacingException e) {
             flash.addFlashAttribute("form", form);
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/settings";
         }
+        List<String> titles = targets.current().titles();
         preferences.save(now);
+        boolean retitled = !titles.equals(targets.current().titles());
         int packages = applications.refreshAnswers(user.getName());
         boolean scored = search.rescore();
         flash.addFlashAttribute("message", "Settings saved." + (scored ? " Your jobs have been scored again." : " Your jobs are scored again when the running search ends.")
+                + (retitled ? " Press \"Search now\" on the Home page to look for jobs with the new titles." : "")
                 + (packages > 0 ? " Applications updated and waiting for your approval: " + packages + "." : ""));
         return "redirect:/settings";
     }

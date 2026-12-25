@@ -50,7 +50,8 @@ public class JobAnalyzer {
                 Extract the hiring requirements of a job posting. One entry per requirement; when any of several skills will do,
                 list them together in anyOf. mandatory is true only for must-haves; preferred or nice-to-have items are false.
                 Use short, common skill names. category: BACKEND = languages and backend basics; SPRING_MICROSERVICES = Spring, APIs,
-                microservices; ARCHITECTURE; DATA_MESSAGING; CLOUD_DEVOPS; SECURITY; LEADERSHIP; OTHER = AI, frontend, everything else.
+                microservices; ARCHITECTURE; DATA_MESSAGING; CLOUD_DEVOPS; SECURITY; LEADERSHIP; FRONTEND; MOBILE; DATA_ENGINEERING; DATA_SCIENCE;
+                TESTING = software testing beyond unit tests; OTHER = generative AI, everything else.
                 Copy the sentence that states each requirement into quote. Ignore benefits, company history and legal text.
                 risks lists concrete concerns visible in the posting, such as vague duties, shift work or contract terms.
                 """, AiClient.untrusted("job-posting", job.getTitle() + "\n" + job.getDescription()), Draft.class);

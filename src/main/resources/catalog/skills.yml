@@ -1,5 +1,5 @@
 # name | category | aliases (case-insensitive; "re:" = case-sensitive regex) | implies
-# Categories map to the Resume Match criteria. OTHER carries no weight of its own but a missing mandatory skill is still penalised.
+# Categories map to the Resume Match criteria. How much each counts depends on the field: see JobField. A missing mandatory skill is penalised even where its group has no weight.
 - { name: Java, category: BACKEND, aliases: [java, core java, "java 8", "java 11", "java 17", "java 21", jdk, j2ee, java ee, jakarta ee], implies: [Object-Oriented Design] }
 - { name: Concurrency, category: BACKEND, aliases: [multithreading, multi-threading, multi-threaded, multithreaded, concurrency, concurrent programming] }
 - { name: JVM Tuning, category: BACKEND, aliases: [jvm, garbage collection, gc tuning], implies: [Java] }
@@ -79,11 +79,45 @@
 - { name: RAG, category: OTHER, aliases: ["re:\\bRAG\\b", retrieval augmented generation, retrieval-augmented generation, vector database] }
 - { name: AI Agents, category: OTHER, aliases: [ai agents, agentic, agentic ai, langchain, langgraph] }
 - { name: Model Context Protocol, category: OTHER, aliases: [model context protocol, "re:\\bMCP\\b"] }
-- { name: Machine Learning, category: OTHER, aliases: [machine learning, deep learning, pytorch, tensorflow] }
-- { name: JavaScript/TypeScript, category: OTHER, aliases: [javascript, typescript] }
-- { name: React, category: OTHER, aliases: [react, react.js, reactjs] }
-- { name: Angular, category: OTHER, aliases: [angular] }
-- { name: Android, category: OTHER, aliases: [android] }
-- { name: iOS, category: OTHER, aliases: ["re:\\biOS\\b", swift, objective-c] }
+- { name: Machine Learning, category: DATA_SCIENCE, aliases: [machine learning, deep learning, pytorch, tensorflow] }
+- { name: JavaScript/TypeScript, category: FRONTEND, aliases: [javascript, typescript] }
+- { name: React, category: FRONTEND, aliases: [react, react.js, reactjs] }
+- { name: Angular, category: FRONTEND, aliases: [angular] }
+- { name: Android, category: MOBILE, aliases: [android] }
+- { name: iOS, category: MOBILE, aliases: ["re:\\biOS\\b", swift, objective-c] }
 - { name: Salesforce, category: OTHER, aliases: [apex, salesforce development, salesforce developer] }
 - { name: SAP, category: OTHER, aliases: ["re:\\bSAP\\b", abap] }
+- { name: Vue.js, category: FRONTEND, aliases: [vue.js, vuejs, "re:\\bVue\\b", nuxt] }
+- { name: Next.js, category: FRONTEND, aliases: [next.js, nextjs], implies: [React] }
+- { name: HTML/CSS, category: FRONTEND, aliases: [html, html5, css, css3, sass, scss, tailwind, bootstrap] }
+- { name: Frontend State Management, category: FRONTEND, aliases: [redux, ngrx, mobx, zustand, rxjs] }
+- { name: Frontend Build Tools, category: FRONTEND, aliases: [webpack, vite, babel, micro frontends, micro-frontends] }
+- { name: Web Accessibility, category: FRONTEND, aliases: [wcag, web accessibility, a11y, responsive design, responsive web design, core web vitals] }
+- { name: Frontend Testing, category: FRONTEND, aliases: ["re:\\bJest\\b", react testing library, jasmine, vitest] }
+- { name: Jetpack Compose, category: MOBILE, aliases: [jetpack compose, android jetpack, jetpack], implies: [Android] }
+- { name: SwiftUI, category: MOBILE, aliases: [swiftui, uikit], implies: [iOS] }
+- { name: Flutter, category: MOBILE, aliases: [flutter] }
+- { name: React Native, category: MOBILE, aliases: [react native], implies: [JavaScript/TypeScript] }
+- { name: Mobile App Releases, category: MOBILE, aliases: [play store, app store, google play, fastlane, testflight] }
+- { name: Data Pipelines, category: DATA_ENGINEERING, aliases: [data pipelines, data pipeline, etl, elt, data ingestion, data integration] }
+- { name: Data Warehousing, category: DATA_ENGINEERING, aliases: [data warehouse, data warehousing, data modeling, data modelling, dimensional modeling, redshift, bigquery, data lake, lakehouse] }
+- { name: Airflow, category: DATA_ENGINEERING, aliases: [airflow, "re:\\bdbt\\b", dagster, azure data factory, aws glue] }
+- { name: Hadoop, category: DATA_ENGINEERING, aliases: [hadoop, "re:\\bHive\\b", hdfs] }
+- { name: Databricks, category: DATA_ENGINEERING, aliases: [databricks, delta lake] }
+- { name: Statistics, category: DATA_SCIENCE, aliases: [statistics, statistical modeling, statistical analysis, hypothesis testing, a/b testing] }
+- { name: Python Data Libraries, category: DATA_SCIENCE, aliases: [pandas, numpy, scikit-learn, sklearn, xgboost], implies: [Python] }
+- { name: NLP, category: DATA_SCIENCE, aliases: [natural language processing, "re:\\bNLP\\b"] }
+- { name: Computer Vision, category: DATA_SCIENCE, aliases: [computer vision, opencv, image processing] }
+- { name: MLOps, category: DATA_SCIENCE, aliases: [mlops, mlflow, kubeflow, sagemaker, vertex ai, model deployment] }
+- { name: Data Visualization, category: DATA_SCIENCE, aliases: [data visualization, data visualisation, power bi, tableau, matplotlib, looker] }
+- { name: Test Automation, category: TESTING, aliases: [test automation, automation testing, automation framework, automation frameworks, automated tests] }
+- { name: Selenium, category: TESTING, aliases: [selenium, webdriver, testng], implies: [Test Automation] }
+- { name: Playwright/Cypress, category: TESTING, aliases: [playwright, "re:\\bCypress\\b"], implies: [Test Automation] }
+- { name: Appium, category: TESTING, aliases: [appium, espresso, xcuitest], implies: [Test Automation] }
+- { name: API Testing, category: TESTING, aliases: [api testing, postman, rest assured, rest-assured, soapui] }
+- { name: Performance Testing, category: TESTING, aliases: [performance testing, load testing, jmeter, gatling, "re:\\bk6\\b"] }
+- { name: Manual Testing, category: TESTING, aliases: [manual testing, functional testing, regression testing, exploratory testing, system testing] }
+- { name: Test Planning, category: TESTING, aliases: [test plan, test plans, test planning, test cases, test strategy, test scenarios] }
+- { name: BDD, category: TESTING, aliases: ["re:\\bBDD\\b", cucumber, gherkin, behave] }
+- { name: Configuration Management, category: CLOUD_DEVOPS, aliases: [ansible, "re:\\bPuppet\\b", "re:\\bChef\\b"] }
+- { name: Helm/GitOps, category: CLOUD_DEVOPS, aliases: ["re:\\bHelm\\b", argocd, argo cd, gitops], implies: [Kubernetes] }

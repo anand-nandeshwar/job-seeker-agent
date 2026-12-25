@@ -5,7 +5,6 @@ import com.jobseeker.ai.AiClient.Research;
 import com.jobseeker.ai.AiClient.Source;
 import com.jobseeker.company.BusinessModel;
 import com.jobseeker.resume.CandidateProfile;
-import com.jobseeker.resume.RoleRecommendation;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -27,10 +26,10 @@ public class EmployerDiscovery {
         this.ai = ai;
     }
 
-    public Found discover(CandidateProfile profile, List<RoleRecommendation> roles, List<String> locations, Collection<String> known) {
+    public Found discover(CandidateProfile profile, List<String> jobTitles, List<String> locations, Collection<String> known) {
         String skills = profile.skills().stream().filter(s -> s.level().credit >= 0.8).limit(25).map(CandidateProfile.SkillEvidence::skill)
                 .collect(Collectors.joining(", "));
-        String titles = roles.stream().limit(6).map(RoleRecommendation::title).collect(Collectors.joining(", "));
+        String titles = String.join(", ", jobTitles.stream().limit(6).toList());
         Research research = ai.research("""
                 You find employers with engineering teams in India that are hiring now. Cover product, SaaS, fintech, cybersecurity,
                 global capability centers, services, consulting and startups. Look at company career pages, public job boards
