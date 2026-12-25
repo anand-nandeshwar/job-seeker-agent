@@ -27,7 +27,11 @@ After that it searches every day at 08:00 India time, as long as the app is runn
 
 The app works without AI, but with less. Matching then uses fixed rules, and these are unavailable: company research and tiers, finding new employers on the web, and tailored resumes.
 
-You choose the provider: Claude (the default) or OpenAI. Only the one you choose is used.
+Open **Settings**, go to **AI**, tick **Use AI**, choose a model, paste your API key and press **Save AI settings**. **Test connection** checks the key. Changes apply at once, without a restart.
+
+You choose the provider: Claude (the default) or OpenAI. Only the one you choose is used. Saved keys are kept unencrypted in the app's database, and the page shows only their last four characters.
+
+You can also set AI up outside the app, as described below. The page wins over these settings once you have saved it, except that a key in an environment variable is always used first.
 
 ### Claude
 
@@ -47,7 +51,7 @@ The model is `gpt-6.2-sol`. For OpenAI's strongest and more expensive model, set
 
 ### Token limit
 
-Each search stops using AI at 2,000,000 tokens. Change `max-tokens-per-run` to raise or lower that.
+Each search stops using AI at 2,000,000 tokens. Change **Most tokens per search** in Settings to raise or lower that.
 
 ## Your settings
 
@@ -73,7 +77,7 @@ Copy `.env.example` to `.env`, set the two passwords, then run:
 docker compose up -d --build
 ```
 
-Docker needs `ANTHROPIC_API_KEY` for Claude; it can't use an `ant` sign-in. For OpenAI, set `AGENT_AI_PROVIDER` and `OPENAI_API_KEY` in `.env`.
+Then turn AI on in **Settings**, or set the keys in `.env`. Docker can't use an `ant` sign-in.
 
 ## Where jobs come from
 

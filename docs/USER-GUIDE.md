@@ -38,11 +38,20 @@ Open `.env` in a text editor such as Notepad:
 |---|---|
 | `DB_PASSWORD` | Any password. You won't need to type it again |
 | `AGENT_UI_PASSWORD` | The password you will sign in with |
-| `AGENT_AI_PROVIDER`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Optional. See [Turn on AI](#3-turn-on-ai-optional) |
+
+Leave the other lines as they are. You can [turn on AI](#4-turn-on-ai-optional) in the app later.
 
 Never share `.env` or `config/agent.yml`. They hold your passwords and salary.
 
-## 3. Turn on AI (optional)
+## 3. Start the app
+
+```powershell
+docker compose up -d --build
+```
+
+The first start downloads what it needs and can take several minutes. Then open http://127.0.0.1:8080 and sign in. The username is `agent`, and the password is the `AGENT_UI_PASSWORD` you chose. If the page doesn't open, wait a minute and try again.
+
+## 4. Turn on AI (optional)
 
 The app works without AI, but does less:
 
@@ -54,23 +63,19 @@ The app works without AI, but does less:
 | Tailored resume | No | Yes |
 | Cover letter | Simple template | Written for the job |
 
-You need your own API key from one of these two. Both are paid services, billed separately from a claude.ai or ChatGPT subscription. Put the settings in `.env`:
+You need your own API key from [Claude Console](https://platform.claude.com/settings/keys) or [OpenAI Platform](https://platform.openai.com/api-keys). Both are paid services, billed separately from a claude.ai or ChatGPT subscription.
 
-| | Claude | OpenAI |
-|---|---|---|
-| Create a key at | [Claude Console](https://platform.claude.com/) | [OpenAI Platform](https://platform.openai.com/api-keys) |
-| `AGENT_AI_PROVIDER=` | `claude` | `openai` |
-| Paste the key after | `ANTHROPIC_API_KEY=` | `OPENAI_API_KEY=` |
+1. Open **Settings** and go to **AI**.
+2. Tick **Use AI** and choose a **Model**. The one marked "recommended" is a good start.
+3. Paste your key under **Claude key** or **OpenAI key**. You only need the one that matches the model.
+4. Press **Save AI settings**, then **Test connection**. The test costs next to nothing.
+5. If you uploaded your resume before this, upload it again on **Home**, so the AI reads it too.
 
-Your resume text is sent only to the one you choose, without your email address and phone number, but with your name.
+**Most tokens per search** caps how much each search can use. When a search reaches it, the rest runs without AI. To turn AI off, untick **Use AI** and save.
 
-## 4. Start the app
+Your resume text is sent only to the provider you choose, without your email address and phone number, but with your name.
 
-```powershell
-docker compose up -d --build
-```
-
-The first start downloads what it needs and can take several minutes. Then open http://127.0.0.1:8080 and sign in. The username is `agent`, and the password is the `AGENT_UI_PASSWORD` you chose. If the page doesn't open, wait a minute and try again.
+The key is saved on this computer, and the page only ever shows its last four characters. Anyone who can open the app's files can read it, so tick **Remove the saved key** before you pass the computer on.
 
 ## 5. Run your first search
 
@@ -167,7 +172,7 @@ After you change `config/agent.yml`:
 docker compose restart agent
 ```
 
-After you change `.env` or get a newer version of the project, run the command from [step 4](#4-start-the-app) again.
+After you change `.env` or get a newer version of the project, run the command from [step 3](#3-start-the-app) again.
 
 **Don't run `docker compose down -v`** unless you want to delete your resume, jobs and applications for good.
 
@@ -178,9 +183,10 @@ After you change `.env` or get a newer version of the project, run the command f
 | "Cannot connect to the Docker daemon", or a similar message | Open Docker Desktop, wait until it is running, and try again |
 | The page doesn't open | Wait a minute, then try again. If it still fails, run `docker compose logs agent` and read the last lines |
 | "port is already allocated" | Another program uses port 8080. Close it, or change `127.0.0.1:8080:8080` to `127.0.0.1:8090:8080` in `docker-compose.yml` and open http://127.0.0.1:8090 |
-| The username or password is wrong | The username is `agent`. The password is in `.env`. If you changed it there, run the command from step 4 again |
+| The username or password is wrong | The username is `agent`. The password is in `.env`. If you changed it there, run the command from step 3 again |
 | "Not set yet" on the Home page | Open **Settings**, fill in what it names and press **Save settings** |
 | An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |
-| "AI is off" on the Home page | Check that `AGENT_AI_PROVIDER` in `.env` matches the key you added, then run the command from step 4 again |
+| "AI is off" on the Home page | Open **Settings**, tick **Use AI** under **AI** and press **Save AI settings** |
+| **Test connection** fails | "Rejected the credentials" means the key is wrong or was deleted, so paste a new one. If the credit is used up, add credit with the provider |
 | Few or no jobs | On **Jobs**, lower **Minimum match**. Check your cities under **Settings**. The app covers Java and backend jobs in India only |
 | It didn't search this morning | The app and the computer must be on at 08:00 India time. Press **Search now** instead |

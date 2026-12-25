@@ -1,9 +1,7 @@
 package com.jobseeker.ai;
 
-import com.jobseeker.common.Texts;
 import com.jobseeker.config.AgentProperties;
-import java.util.Arrays;
-import java.util.concurrent.atomic.AtomicLong;
+import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,19 +10,19 @@ abstract class MeteredAiClient implements AiClient {
     private static final Logger log = LoggerFactory.getLogger(MeteredAiClient.class);
 
     protected final AgentProperties.Ai config;
+    /** Null when the library finds its own credentials. */
+    protected final String key;
+    /** Null for the library's own time limit and retries; set for a quick test. */
+    protected final Duration timeout;
     private final boolean enabled;
-    private final AtomicLong input = new AtomicLong();
-    private final AtomicLong output = new AtomicLong();
-    private final AtomicLong searches = new AtomicLong();
+    private final Meter meter;
 
-    /** @param keyVariables environment variables that switch the client on in AUTO mode */
-    MeteredAiClient(AgentProperties.Ai config, String... keyVariables) {
-        this.config = config;
-        this.enabled = switch (config.mode()) {
-            case ON -> true;
-            case OFF -> false;
-            case AUTO -> Arrays.stream(keyVariables).anyMatch(k -> !Texts.blank(System.getenv(k)));
-        };
+    MeteredAiClient(AiSetup setup, Meter meter, Duration timeout) {
+        this.config = setup.config();
+        this.key = setup.key();
+        this.enabled = setup.enabled();
+        this.meter = meter;
+        this.timeout = timeout;
         log.info("{} is {} (model {})", name(), enabled ? "on" : "off; rule-based analysis only", config.model());
     }
 
@@ -40,20 +38,18 @@ abstract class MeteredAiClient implements AiClient {
 
     @Override
     public void startMeter() {
-        input.set(0);
-        output.set(0);
-        searches.set(0);
+        meter.restart();
     }
 
     @Override
     public Usage usage() {
-        return new Usage(input.get(), output.get(), searches.get(), config.maxTokensPerRun());
+        return new Usage(meter.input.get(), meter.output.get(), meter.searches.get(), config.maxTokensPerRun());
     }
 
     protected void record(long inputTokens, long outputTokens, long webSearches) {
-        input.addAndGet(inputTokens);
-        output.addAndGet(outputTokens);
-        searches.addAndGet(webSearches);
+        meter.input.addAndGet(inputTokens);
+        meter.output.addAndGet(outputTokens);
+        meter.searches.addAndGet(webSearches);
     }
 
     protected interface Call<T> {
@@ -62,7 +58,7 @@ abstract class MeteredAiClient implements AiClient {
 
     protected <T> T call(String what, Call<T> body) {
         if (!enabled) throw new AiUnavailableException(name() + " is not configured");
-        if (input.get() + output.get() >= config.maxTokensPerRun()) {
+        if (meter.input.get() + meter.output.get() >= config.maxTokensPerRun()) {
             throw new AiUnavailableException("The token limit for this run is used up");
         }
         try {

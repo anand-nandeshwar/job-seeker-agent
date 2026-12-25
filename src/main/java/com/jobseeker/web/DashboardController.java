@@ -1,6 +1,9 @@
 package com.jobseeker.web;
 
-import com.jobseeker.ai.AiClient;
+import com.jobseeker.ai.AiSettings;
+import com.jobseeker.ai.AiSettings.KeyChange;
+import com.jobseeker.ai.AiUnavailableException;
+import com.jobseeker.ai.SwitchingAiClient;
 import com.jobseeker.application.ApplicationFilter;
 import com.jobseeker.application.ApplicationService;
 import com.jobseeker.application.ApplicationStatus;
@@ -11,6 +14,7 @@ import com.jobseeker.company.Company;
 import com.jobseeker.company.CompanyRepository;
 import com.jobseeker.company.CompanyService;
 import com.jobseeker.config.AgentProperties.Preferences;
+import com.jobseeker.config.AgentProperties.Provider;
 import com.jobseeker.config.PreferenceStore;
 import com.jobseeker.job.JobIntake;
 import com.jobseeker.job.JobPosting;
@@ -65,14 +69,15 @@ public class DashboardController {
     private final SearchRunRepository runs;
     private final ReportRenderer renderer;
     private final TrackerExport export;
-    private final AiClient ai;
+    private final SwitchingAiClient ai;
+    private final AiSettings aiSettings;
     private final PortalImport portals;
     private final PreferenceStore preferences;
     private final Ranking ranking;
 
     public DashboardController(ResumeService resumes, CompanyService companies, CompanyRepository companyRepository, JobPostingRepository jobs,
                                JobIntake intake, ScoringService scoring, ApplicationService applications, SearchService search,
-                               SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, AiClient ai, PortalImport portals,
+                               SearchRunRepository runs, ReportRenderer renderer, TrackerExport export, SwitchingAiClient ai, AiSettings aiSettings, PortalImport portals,
                                PreferenceStore preferences, Ranking ranking) {
         this.resumes = resumes;
         this.companies = companies;
@@ -86,6 +91,7 @@ public class DashboardController {
         this.renderer = renderer;
         this.export = export;
         this.ai = ai;
+        this.aiSettings = aiSettings;
         this.portals = portals;
         this.preferences = preferences;
         this.ranking = ranking;
@@ -304,6 +310,7 @@ public class DashboardController {
     String settings(Model model) {
         // After a mistake the form comes back as it was typed.
         if (!model.containsAttribute("form")) model.addAttribute("form", SettingsForm.of(preferences.current()));
+        model.addAttribute("ai", aiSettings.overview());
         return "settings";
     }
 
@@ -324,6 +331,33 @@ public class DashboardController {
         flash.addFlashAttribute("message", "Settings saved." + (scored ? " Your jobs have been scored again." : " Your jobs are scored again when the running search ends.")
                 + (packages > 0 ? " Applications updated and waiting for your approval: " + packages + "." : ""));
         return "redirect:/settings";
+    }
+
+    /** Its messages appear beside the form, and a key is never sent back to the page. */
+    @PostMapping("/settings/ai")
+    String saveAi(@RequestParam(defaultValue = "false") boolean on, @RequestParam(defaultValue = "") String model, @RequestParam(defaultValue = "") String tokenLimit,
+                  @RequestParam(defaultValue = "") String claudeKey, @RequestParam(defaultValue = "false") boolean claudeKeyRemove,
+                  @RequestParam(defaultValue = "") String openaiKey, @RequestParam(defaultValue = "false") boolean openaiKeyRemove, RedirectAttributes flash) {
+        boolean before = ai.enabled();
+        try {
+            aiSettings.save(on, model, tokenLimit, Map.of(Provider.CLAUDE, new KeyChange(claudeKey, claudeKeyRemove), Provider.OPENAI, new KeyChange(openaiKey, openaiKeyRemove)));
+            flash.addFlashAttribute("aiMessage", !on ? "Saved. AI is off." : "Saved. AI is on, using " + ai.name() + "."
+                    + (before ? "" : " Press \"Test connection\" to check the key. Then upload your resume again on the Home page, so the AI reads it too."));
+        } catch (UserFacingException e) {
+            flash.addFlashAttribute("aiError", e.getMessage());
+        }
+        return "redirect:/settings#ai";
+    }
+
+    @PostMapping("/settings/ai/test")
+    String testAi(RedirectAttributes flash) {
+        try {
+            ai.test();
+            flash.addFlashAttribute("aiMessage", "The connection works. " + ai.name() + " answered.");
+        } catch (AiUnavailableException e) {
+            flash.addFlashAttribute("aiError", "The test failed: " + e.getMessage() + ".");
+        }
+        return "redirect:/settings#ai";
     }
 
     @GetMapping("/companies")

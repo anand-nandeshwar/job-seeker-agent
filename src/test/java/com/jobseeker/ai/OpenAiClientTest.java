@@ -34,7 +34,6 @@ class OpenAiClientTest {
 
     @BeforeEach
     void start() throws Exception {
-        System.setProperty("openai.apiKey", "test-key");
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", x -> {
             requests.add(Json.tree(new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
@@ -50,12 +49,11 @@ class OpenAiClientTest {
     @AfterEach
     void stop() {
         server.stop(0);
-        System.clearProperty("openai.apiKey");
     }
 
     private AiClient client(long limit) {
         AgentProperties p = TestSupport.properties(Provider.OPENAI, AiMode.ON, "http://127.0.0.1:" + server.getAddress().getPort(), limit);
-        return new AiConfig().aiClient(p);
+        return SwitchingAiClient.create(new AiSetup(p.ai(), true, "test-key"), new Meter(), null);
     }
 
     private static String reply(String status, String output) {

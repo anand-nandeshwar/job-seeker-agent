@@ -1,9 +1,9 @@
 package com.jobseeker.ai;
 
 import com.jobseeker.common.Texts;
-import com.jobseeker.config.AgentProperties;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.errors.NotFoundException;
 import com.openai.errors.OpenAIException;
 import com.openai.errors.OpenAIServiceException;
 import com.openai.errors.PermissionDeniedException;
@@ -17,6 +17,7 @@ import com.openai.models.responses.ResponseIncludable;
 import com.openai.models.responses.ResponseStatus;
 import com.openai.models.responses.ResponseUsage;
 import com.openai.models.responses.WebSearchTool;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,8 +32,8 @@ class OpenAiClient extends MeteredAiClient {
 
     private OpenAIClient client;
 
-    OpenAiClient(AgentProperties.Ai config) {
-        super(config, "OPENAI_API_KEY");
+    OpenAiClient(AiSetup setup, Meter meter, Duration timeout) {
+        super(setup, meter, timeout);
     }
 
     @Override
@@ -117,6 +118,7 @@ class OpenAiClient extends MeteredAiClient {
             case UnauthorizedException x -> "rejected the credentials";
             case PermissionDeniedException x -> "rejected the credentials";
             case RateLimitException x -> "reports that the rate limit or the credit is used up";
+            case NotFoundException x -> "does not offer this model to your account";
             case OpenAIServiceException x -> "returned HTTP " + x.statusCode();
             case OpenAIException x -> "could not be reached or its answer could not be read";
             case IllegalStateException x -> "is not set up correctly";
@@ -127,7 +129,8 @@ class OpenAiClient extends MeteredAiClient {
 
     private synchronized OpenAIClient client() {
         if (client == null) {
-            var builder = OpenAIOkHttpClient.builder().fromEnv();
+            var builder = key == null ? OpenAIOkHttpClient.builder().fromEnv() : OpenAIOkHttpClient.builder().apiKey(key);
+            if (timeout != null) builder.timeout(timeout).maxRetries(0);
             Optional.ofNullable(Texts.blankToNull(config.baseUrl())).ifPresent(builder::baseUrl);
             client = builder.build();
         }

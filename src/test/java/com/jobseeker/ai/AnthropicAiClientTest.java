@@ -30,7 +30,6 @@ class AnthropicAiClientTest {
 
     @BeforeEach
     void start() throws Exception {
-        System.setProperty("anthropic.apiKey", "test-key");
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", x -> {
             requests.add(Json.tree(new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
@@ -47,11 +46,10 @@ class AnthropicAiClientTest {
     @AfterEach
     void stop() {
         server.stop(0);
-        System.clearProperty("anthropic.apiKey");
     }
 
     private AnthropicAiClient client(long limit) {
-        return new AnthropicAiClient(TestSupport.properties(AiMode.ON, "http://127.0.0.1:" + server.getAddress().getPort(), limit).ai());
+        return new AnthropicAiClient(new AiSetup(TestSupport.properties(AiMode.ON, "http://127.0.0.1:" + server.getAddress().getPort(), limit).ai(), true, "test-key"), new Meter(), null);
     }
 
     private static String reply(String stop, String content) {
