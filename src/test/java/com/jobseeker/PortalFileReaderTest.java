@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /** The emails here are made up from the general shape of portal alerts; they are not copies of real ones. */
 class PortalFileReaderTest {
-    private final Locations locations = new Locations(TestSupport.preferences());
+    private final Locations locations = new Locations(TestSupport.properties());
     private final PortalFileReader reader = new PortalFileReader(locations, new JobIntake(null, locations, Clock.systemUTC()));
 
     static byte[] email(String html) {
@@ -55,7 +55,7 @@ class PortalFileReaderTest {
     void readsNaukriAndIndeed() {
         Contents c = mail("""
                 <div><a href="https://www.naukri.com/job-listings-java-developer-initech-pune-8-to-12-years-101225001234?src=jobalert">Java Developer</a>
-                <div>Initech</div><div>4.1 (230 Reviews)</div><div>8-12 Yrs</div><div>40-50 Lacs PA</div><div>Pune, Hyderabad</div></div>
+                <div>Initech</div><div>4.1 (230 Reviews)</div><div>8-12 Yrs</div><div>18-24 Lacs PA</div><div>Pune, Hyderabad</div></div>
                 <div><a href="https://in.indeed.com/viewjob?jk=0123456789abcdef&tk=TOKEN">Java Architect</a><div>Umbrella</div><div>Hyderabad, Telangana</div></div>""");
         assertThat(c.jobs()).extracting(PortalFileReader.Listing::company).containsExactly("Initech", "Umbrella");
         assertThat(c.jobs()).extracting(PortalFileReader.Listing::location).containsExactly("Pune, Hyderabad", "Hyderabad, Telangana");

@@ -3,7 +3,6 @@ package com.jobseeker;
 import com.jobseeker.ai.AiClient;
 import com.jobseeker.ai.AiUnavailableException;
 import com.jobseeker.config.AgentProperties;
-import com.jobseeker.config.UserPreferences;
 import com.jobseeker.resume.ResumeProfiler;
 import com.jobseeker.resume.SkillCatalog;
 import com.jobseeker.resume.CandidateProfile;
@@ -54,11 +53,7 @@ public final class TestSupport {
                 new AgentProperties.Ai(provider, mode, "", AgentProperties.Effort.MEDIUM, aiUrl, tokenLimit, 5, 5, 3),
                 new AgentProperties.Search(false, "0 0 8 * * *", "Asia/Kolkata", 15, 30, 20, 30, 0),
                 new AgentProperties.Application(80, 5, 7),
-                new AgentProperties.Preferences(List.of("Pune", "Bangalore", "Hyderabad"), true, "30-35", 45.0, 40.0, 50.0, "", ""));
-    }
-
-    public static UserPreferences preferences() {
-        return properties()::preferences;
+                new AgentProperties.Preferences(List.of("Pune", "Bangalore", "Hyderabad"), true, "20-22", 30.0, 24.0, 36.0, "", ""));
     }
 
     public static AgentProperties properties() {

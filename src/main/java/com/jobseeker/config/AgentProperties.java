@@ -87,8 +87,7 @@ public record AgentProperties(
             List<String> out = new java.util.ArrayList<>();
             if (locations.isEmpty()) out.add("cities");
             if (lastCtcLpa == null || lastCtcLpa.isBlank()) out.add("last salary");
-            if (expectedCtcLpa == null) out.add("expected salary");
-            if (preferredMinLpa == null) out.add("lowest salary you would accept");
+            if (expectedCtcLpa == null || preferredMinLpa == null) out.add("expected salary");
             if (noticePeriod == null || noticePeriod.isBlank()) out.add("notice period");
             if (workAuthorization == null || workAuthorization.isBlank()) out.add("work authorization");
             return out;

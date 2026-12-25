@@ -28,7 +28,7 @@ class MatchingTest {
             - Rust-coloured hoodies and Python classes
             """;
     private final JobAnalyzer analyzer = new JobAnalyzer(TestSupport.NO_AI, TestSupport.catalog());
-    private final Scorer scorer = new Scorer(TestSupport.catalog(), new Locations(TestSupport.preferences()), TestSupport.preferences());
+    private final Scorer scorer = new Scorer(TestSupport.catalog(), new Locations(TestSupport.properties()), TestSupport.properties());
 
     @Test
     void readsRequirementsOnlyFromTheRightParts() {
@@ -112,7 +112,7 @@ class MatchingTest {
     void compensationIsMeasuredAgainstTheExpectedCtc() {
         assertThat(scorer.compensation(null)).isNull();
         assertThat(scorer.compensation(60.0)).isEqualTo(100);
-        assertThat(scorer.compensation(40.0)).isEqualTo(80);
-        assertThat(scorer.compensation(20.0)).isEqualTo(35);
+        assertThat(scorer.compensation(24.0)).isEqualTo(80);
+        assertThat(scorer.compensation(12.0)).isEqualTo(35);
     }
 }

@@ -2,21 +2,20 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Companies')}"></head>
 <body>
-<th:block th:replace="~{layout :: nav('companies')}"></th:block>
+<th:block th:replace="~{layout :: nav}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
 <h1>Companies</h1>
-<p class="lead">The employers I know about. Listed companies are searched first; the search never stops there.</p>
 <div class="grid">
-  <section class="card"><h2>Upload a company list</h2><p class="muted">Optional.</p>
+  <section class="card"><h2>Upload a company list</h2><p>Optional. Listed companies are searched first; the search never stops there.</p>
     <form th:action="@{/companies/upload}" method="post" enctype="multipart/form-data"><label for="file">PDF, DOC, DOCX, XLS, XLSX, CSV or TXT</label><input id="file" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" required><button>Upload</button></form></section>
   <section class="card"><h2>Or type names</h2><form th:action="@{/companies}" method="post"><label for="names">One per line</label><textarea id="names" name="names" required></textarea><button>Add as priority</button></form></section>
 </div>
 <h2><span th:text="${#lists.size(companies)}"></span> companies</h2>
-<div class="card scroll"><table><thead><tr><th>Company</th><th>Type</th><th>Tier</th><th class="n">Quality</th><th class="n">Relevant jobs</th><th>Last search</th><th>Listed in</th><th><span class="muted">Priority</span></th></tr></thead>
-<tr th:each="c : ${companies}"><td><b th:text="${c.name}"></b><span class="muted" th:if="${c.parentCompany}" th:text="' (' + ${c.parentCompany} + ')'"></span></td><td th:text="${c.modelLabel()}"></td><td><span class="badge" th:classappend="${c.tier} ? 'good' : ''" th:text="${c.tierLabel()}"></span></td><td class="n" th:text="${@view.number(c.qualityScore)}"></td><td class="n" th:text="${c.lastMatchCount}"></td>
+<div class="scroll"><table><thead><tr><th>Company</th><th>Type</th><th>Tier</th><th class="n">Quality</th><th class="n">Relevant jobs</th><th>Last search</th><th>Listed in</th><th></th></tr></thead>
+<tr th:each="c : ${companies}"><td><b th:text="${c.name}"></b><span class="muted" th:if="${c.parentCompany}" th:text="' (' + ${c.parentCompany} + ')'"></span></td><td th:text="${c.modelLabel()}"></td><td th:text="${c.tierLabel()}"></td><td class="n" th:text="${@view.number(c.qualityScore)}"></td><td class="n" th:text="${c.lastMatchCount}"></td>
 <td><span th:text="${c.lastSearchStatus} ?: 'Not searched yet'"></span><span class="warn" th:if="${c.hasBoard() and !c.boardVerified}">, matched by name only</span></td><td th:text="${c.sourceReferences}"></td>
-<td><form th:if="${c.priority}" th:action="@{/companies/{id}/unprioritize(id=${c.id})}" method="post"><button class="plain small">Remove</button></form></td></tr></table></div>
+<td><form th:if="${c.priority}" th:action="@{/companies/{id}/unprioritize(id=${c.id})}" method="post"><button class="plain small">Remove priority</button></form></td></tr></table></div>
 </main>
 </body>
 </html>

@@ -2,11 +2,11 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Report')}"></head>
 <body>
-<th:block th:replace="~{layout :: nav('reports')}"></th:block>
+<th:block th:replace="~{layout :: nav}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
-<div class="actions"><a class="button plain" href="/reports">All reports</a><a class="button plain" th:href="@{/reports/{id}/markdown(id=${run.id})}">Download as Markdown</a></div>
-<article class="card prose" th:utext="${html}"></article>
+<p><a th:href="@{/reports/{id}/markdown(id=${run.id})}">Download as Markdown</a></p>
+<article class="card scroll" th:utext="${html}"></article>
 </main>
 </body>
 </html>

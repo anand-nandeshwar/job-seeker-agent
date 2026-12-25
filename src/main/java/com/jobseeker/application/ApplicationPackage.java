@@ -26,12 +26,6 @@ public record ApplicationPackage(
         return new ApplicationPackage(company, jobTitle, applyUrl, originalResume, tailoredResume, text, answers, removedClaims, preparedBy);
     }
 
-    /** Replaces the answers to the same questions and leaves the others alone. */
-    public ApplicationPackage withAnswers(List<Answer> changed) {
-        List<Answer> merged = answers.stream().map(a -> changed.stream().filter(c -> c.question().equals(a.question())).findFirst().orElse(a)).toList();
-        return new ApplicationPackage(company, jobTitle, applyUrl, originalResume, tailoredResume, coverLetter, merged, removedClaims, preparedBy);
-    }
-
     public List<String> openQuestions() {
         return answers.stream().filter(a -> a.value() == null).map(Answer::question).toList();
     }

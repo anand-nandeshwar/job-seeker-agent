@@ -1,7 +1,6 @@
 package com.jobseeker.job;
 
-import com.jobseeker.config.AgentProperties.Preferences;
-import com.jobseeker.config.UserPreferences;
+import com.jobseeker.config.AgentProperties;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
@@ -13,10 +12,10 @@ public class Locations {
     private static final Pattern REMOTE = Pattern.compile("\\b(remote|work from home|wfh|anywhere)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern BARE_REMOTE = Pattern.compile("(?i)\\W*(?:(?:fully |100% )?remote|work from home|wfh|anywhere)\\W*");
 
-    private final UserPreferences user;
+    private final AgentProperties.Preferences preferences;
 
-    public Locations(UserPreferences user) {
-        this.user = user;
+    public Locations(AgentProperties properties) {
+        this.preferences = properties.preferences();
     }
 
     public boolean remote(String location) {
@@ -36,7 +35,6 @@ public class Locations {
     /** 0 to 100, or null when the posting does not say enough. */
     public Double fit(String location) {
         if (location == null || location.isBlank()) return null;
-        Preferences preferences = user.current();
         if (preferences.locations().isEmpty()) return null;
         String l = location.toLowerCase().replace("bengaluru", "bangalore");
         for (String p : preferences.locations()) {
@@ -49,6 +47,6 @@ public class Locations {
     }
 
     public List<String> preferred() {
-        return user.current().locations();
+        return preferences.locations();
     }
 }

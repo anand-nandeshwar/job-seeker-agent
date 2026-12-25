@@ -27,7 +27,7 @@ class SecurityConfig {
         // CSRF protection, session fixation protection and frame denial are Spring Security defaults.
         return http
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/app.css", "/app.js", "/favicon.svg", "/login", "/actuator/health/**").permitAll()
+                        .requestMatchers("/app.css", "/login", "/actuator/health/**").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/"))
                 .logout(l -> l.logoutSuccessUrl("/login?logout"))

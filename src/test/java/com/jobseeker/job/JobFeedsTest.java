@@ -87,7 +87,7 @@ class JobFeedsTest {
 
     @Test
     void parsesSalaries() {
-        assertThat(Salary.parse("CTC: 40-50 LPA")).hasValueSatisfying(s -> assertThat(s.minLpa()).isEqualTo(40));
+        assertThat(Salary.parse("CTC: 18-24 LPA")).hasValueSatisfying(s -> assertThat(s.minLpa()).isEqualTo(18));
         assertThat(Salary.parse("INR 40,00,000 - 55,00,000 per year")).hasValueSatisfying(s -> assertThat(s.maxLpa()).isEqualTo(55));
         assertThat(Salary.parse("$120,000 - $150,000")).isEmpty();
         assertThat(Salary.parse("5 - 8 years, 10-20 lakh users")).satisfies(s -> assertThat(s.map(Salary::minLpa)).isNotEqualTo(java.util.Optional.of(5.0)));
@@ -95,7 +95,7 @@ class JobFeedsTest {
 
     @Test
     void recognisesLocationsAndTheSameJobOnTwoPortals() {
-        Locations l = new Locations(TestSupport.preferences());
+        Locations l = new Locations(TestSupport.properties());
         assertThat(l.fit("Bengaluru, Karnataka, India")).isEqualTo(100);
         assertThat(l.fit("Remote - India")).isEqualTo(100);
         assertThat(l.fit("Remote")).isNull();

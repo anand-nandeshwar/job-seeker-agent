@@ -6,8 +6,7 @@ import com.jobseeker.application.ApplicationPackage.Answer;
 import com.jobseeker.application.ApplicationPackage.Role;
 import com.jobseeker.application.ApplicationPackage.TailoredResume;
 import com.jobseeker.common.Texts;
-import com.jobseeker.config.AgentProperties.Preferences;
-import com.jobseeker.config.UserPreferences;
+import com.jobseeker.config.AgentProperties;
 import com.jobseeker.job.JobPosting;
 import com.jobseeker.match.ScoreCard;
 import com.jobseeker.resume.CandidateProfile;
@@ -28,12 +27,12 @@ public class PackageBuilder {
 
     private final AiClient ai;
     private final ClaimGuard guard;
-    private final UserPreferences user;
+    private final AgentProperties.Preferences preferences;
 
-    public PackageBuilder(AiClient ai, ClaimGuard guard, UserPreferences user) {
+    public PackageBuilder(AiClient ai, ClaimGuard guard, AgentProperties properties) {
         this.ai = ai;
         this.guard = guard;
-        this.user = user;
+        this.preferences = properties.preferences();
     }
 
     public ApplicationPackage build(JobPosting job, ResumeVersion resume) {
@@ -123,19 +122,11 @@ public class PackageBuilder {
         out.add(new Answer("Email", p.email()));
         out.add(new Answer("Phone", p.phone()));
         out.add(new Answer("Total experience (years)", p.totalYears() == null ? null : p.totalYears().toString().replaceAll("\\.0$", "")));
-        out.addAll(settingsAnswers());
-        out.add(new Answer("Legal declarations and consents", null));
-        return out;
-    }
-
-    /** The answers that come from the user's settings. */
-    List<Answer> settingsAnswers() {
-        Preferences preferences = user.current();
-        List<Answer> out = new ArrayList<>();
         out.add(new Answer("Last CTC (LPA)", Texts.blankToNull(preferences.lastCtcLpa())));
         out.add(new Answer("Expected CTC (LPA)", preferences.expectedCtcLpa() == null ? null : preferences.expectedCtcLpa().toString().replaceAll("\\.0$", "")));
         out.add(new Answer("Notice period", Texts.blankToNull(preferences.noticePeriod())));
         out.add(new Answer("Work authorization", Texts.blankToNull(preferences.workAuthorization())));
+        out.add(new Answer("Legal declarations and consents", null));
         return out;
     }
 

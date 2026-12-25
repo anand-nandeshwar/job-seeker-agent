@@ -51,9 +51,7 @@ Each search stops using AI at 2,000,000 tokens. Change `max-tokens-per-run` to r
 
 ## Your settings
 
-Enter your cities, salary, notice period and work authorization on the **Settings** page. The app comes with none of these. While they are blank, it does not guess: they are left out of the scores, and prepared applications list them as questions for you.
-
-The same values can be set under `preferences` in `config/agent.yml`. They count until you first save the Settings page. After that, only the page counts.
+Copy `config/agent.example.yml` to `config/agent.yml` and fill in your cities, salary, notice period and work authorization. The app comes with none of these. While they are blank, it does not guess: they are left out of the scores, and prepared applications list them as questions for you.
 
 | Environment variable | Purpose |
 |---|---|
