@@ -102,6 +102,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .filter{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:16px 22px 18px}.filter label{margin-top:0}.filter button{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:0 14px;align-items:end}.row>*{flex:1 1 170px}.row button{flex:0 0 auto}
 details{margin-bottom:14px}details.card{padding:0}summary{padding:15px 22px;cursor:pointer;font-weight:600;border-radius:12px}summary:hover{color:var(--accent)}details.card>div{padding:0 22px 20px}
+.info{margin:10px 0 0}.info>summary{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1.5px solid var(--accent);border-radius:50%;color:var(--accent);font:italic 700 14px/1 Georgia,serif;list-style:none}.info>summary::-webkit-details-marker{display:none}.info>p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.card>details.info{margin:10px 0 0}.card>details.info>summary{padding:0}
 .card>details{margin:16px 0 0}.card>details>summary{padding:4px 0}
 
 /* progress */

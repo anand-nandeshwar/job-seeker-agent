@@ -130,8 +130,8 @@ The app doesn't sign in to these sites or read them, because they restrict autom
 
 1. In your own account on each site, turn on job alerts by email. See the help pages of [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279) and [Naukri](https://www.naukri.com/alert/custom).
 2. When an alert arrives, save the email as an `.eml` file. In Gmail on a computer, open the email, press the three dots and choose **Download message**. Other mail programs often call it **Save as** or **Download**. Outlook's `.msg` files don't work.
-3. In the app, open **Jobs**, press **Add jobs yourself**, open **Import job alerts**, choose one or more files and press **Import**.
-4. Alerts usually leave out the job description, so these jobs appear under **Not scored yet** without a score. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
+3. In the app, open **Jobs**, press **Add a job**, open **Upload job alert emails**, choose one or more files and press **Upload and add jobs**. They are listed under **From your job alert emails**.
+4. Alerts usually leave out the job description, so these jobs have no score at first. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
 
 Jobs you imported before are skipped. If an employer has a public job feed the app can read, the next search looks for the full posting there.
 
@@ -144,15 +144,17 @@ If you use the Claude app, you can connect your own Indeed account to it and imp
 
    > Search Indeed for Senior Java Developer jobs in Pune, India. Read the details of each job. Then give me a JSON file named jobs.json: a list where each entry has title, company, location, url, salary and description. Copy the description in full and copy each url exactly. Leave out anything Indeed didn't return. Don't fill in missing details.
 
-3. Save the file as `jobs.json` and import it under **Import job alerts**.
+3. Save the file as `jobs.json` and upload it under **Upload job alert emails**.
 
 Jobs with a full description are scored at once. They are marked **Not verified**, so open the posting before you apply.
 
 ### Paste one job
 
-1. Open **Jobs**, press **Add jobs yourself** and open **Add a job from a portal**.
+1. Open **Jobs**, press **Add a job** and open **Paste one job from any website**.
 2. Fill in the company, title, location and link, and paste the full job description.
-3. Press **Add and score**.
+3. Press **Save job and check my match**. The job is listed under **Added by you**.
+
+The round **i** next to each of these buttons explains what it does.
 
 ## 8. Apply
 
