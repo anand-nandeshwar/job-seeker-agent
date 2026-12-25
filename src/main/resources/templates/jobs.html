@@ -10,7 +10,7 @@
   <div><label for="q">Search</label><input id="q" name="q" type="search" th:value="${q}" placeholder="Title, company or city"></div>
   <div><label for="m">Minimum match</label><input id="m" name="minMatch" type="number" min="0" max="100" th:value="${minMatch}"></div>
   <div><label for="t">Tier</label><select id="t" name="tier"><option value="">Any</option><option th:each="n : ${#numbers.sequence(1,4)}" th:value="${n}" th:text="'Tier ' + ${n}" th:selected="${n == tier}"></option></select></div>
-  <div><label for="d">Posted within</label><select id="d" name="days"><option value="0">Any time</option><option value="1" th:selected="${days == 1}">24 hours</option><option value="3" th:selected="${days == 3}">3 days</option><option value="7" th:selected="${days == 7}">7 days</option><option value="15" th:selected="${days == 15}">15 days</option></select></div>
+  <div><label for="d">Posted within</label><select id="d" name="days"><option value="0">Any time</option><option value="1" th:selected="${days == 1}">24 hours</option><option value="3" th:selected="${days == 3}">3 days</option><option value="7" th:selected="${days == 7}">7 days</option><option value="15" th:selected="${days == 15}">15 days</option><option value="30" th:selected="${days == 30}">30 days</option></select></div>
   <button>Filter</button>
 </form>
 <section th:unless="${#lists.isEmpty(jobs)}" th:insert="~{layout :: joblist(${jobs})}"></section>

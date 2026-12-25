@@ -54,6 +54,28 @@ Changes apply at once, without a restart. **Most tokens per search** caps the us
 | Claude (default) | Claude Opus 5.6 (recommended), Claude Sonnet 5.6 | Opus 5.6 requires 30-day data retention on your Claude account. If a model's safety checks decline a request, the API retries it on another Claude model |
 | OpenAI | GPT-6.2 Sol (recommended), GPT-6.3 Astra | [Web searches cost extra](https://developers.openai.com/api/docs/pricing). The app asks OpenAI not to store its responses, but OpenAI may keep [abuse monitoring logs](https://developers.openai.com/api/docs/guides/your-data) for up to 30 days |
 
+### Free option: a model on your computer
+
+[Ollama](https://ollama.com/download) runs AI models on your own computer. It needs no account or key, and nothing is sent out.
+
+1. Install Ollama.
+2. Download a model, about 3.3 GB:
+
+   ```powershell
+   ollama pull qwen3.5:4b
+   ```
+
+3. In **Settings**, under **AI**, tick **Use AI**, choose **Qwen 3.5 4B**, save and press **Test connection**. Other models you have downloaded are offered too.
+
+What to expect compared with a paid model:
+
+- **No web search.** It does not research companies or find new employers.
+- **Slower.** Without a graphics card, one job can take several minutes, so a search reads at most 10 job descriptions with it.
+- **Less accurate.** Check what it drafts. Quotes are still checked against your resume and the job description.
+- Plan for at least 8 GB of memory, and preferably 16 GB.
+
+With Docker Compose, the app finds Ollama on your computer by itself. With the single image, it does on Docker Desktop. On Linux, add `--add-host=host.docker.internal:host-gateway` to `docker run`, and make Ollama listen for the container. Set `OLLAMA_URL` if Ollama runs somewhere else; job descriptions and your resume go to that address.
+
 ### Set AI up outside the app
 
 This suits servers and shared setups. Until you first save the AI section in Settings, these environment variables decide. After that, the page does, except that a key in an environment variable is always used before a saved one.
@@ -65,6 +87,7 @@ This suits servers and shared setups. Until you first save the AI section in Set
   ```
 
 - **OpenAI:** set `AGENT_AI_PROVIDER=openai` and `OPENAI_API_KEY`.
+- **Ollama:** set `AGENT_AI_PROVIDER=ollama`, and `AGENT_AI_MODEL` for a model other than `qwen3.5:4b`.
 
 ## Your settings
 

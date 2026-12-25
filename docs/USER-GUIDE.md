@@ -66,7 +66,9 @@ The app works without AI, but does less:
 | Tailored resume | No | Yes |
 | Cover letter | Simple template | Written for the job |
 
-You need your own API key from [Claude Console](https://platform.claude.com/settings/keys) or [OpenAI Platform](https://platform.openai.com/api-keys). Both are paid services, billed separately from a claude.ai or ChatGPT subscription.
+You have three choices. Claude and OpenAI are paid services, billed separately from a claude.ai or ChatGPT subscription, and need your own API key from [Claude Console](https://platform.claude.com/settings/keys) or [OpenAI Platform](https://platform.openai.com/api-keys). The third is free:
+
+**Free, on your own computer.** Install [Ollama](https://ollama.com/download), then type `ollama pull qwen3.5:4b` in a terminal. It downloads about 3.3 GB. In the steps below, choose **Qwen 3.5 4B** and leave the key boxes empty. Nothing is sent off your computer. It is slower and less accurate, needs a computer with 8 GB of memory or more, and cannot search the web, so it does not research companies or find new employers.
 
 1. Open **Settings** and go to **AI**.
 2. Tick **Use AI** and choose a **Model**. The one marked "recommended" is a good start.
@@ -76,7 +78,7 @@ You need your own API key from [Claude Console](https://platform.claude.com/sett
 
 **Most tokens per search** caps how much each search can use. When a search reaches it, the rest runs without AI. To turn AI off, untick **Use AI** and save.
 
-Your resume text is sent only to the provider you choose, without your email address and phone number, but with your name.
+With Claude or OpenAI, your resume text is sent only to the provider you choose, without your email address and phone number, but with your name. With Ollama it stays on your computer.
 
 The key is saved on this computer, and the page only ever shows its last four characters. Anyone who can open the app's files can read it, so tick **Remove the saved key** before you pass the computer on.
 

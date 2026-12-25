@@ -236,7 +236,7 @@ public class SearchService {
         }
 
         begin(run, out, 7, "Discover more employers");
-        phase(run, out, 7, "Discover more employers", ai.enabled() ? PhaseStatus.DONE : PhaseStatus.PARTIAL, discover(profile, out));
+        phase(run, out, 7, "Discover more employers", ai.enabled() && ai.searchesWeb() ? PhaseStatus.DONE : PhaseStatus.PARTIAL, discover(profile, out));
 
         // Employers first seen in a job alert may publish the full posting on a feed I can read.
         locateBoards(companyRepository.findAll().stream().filter(c -> c.getOrigin() == Origin.PORTAL && !c.isPriority()).toList());
@@ -258,8 +258,9 @@ public class SearchService {
         begin(run, out, 10, "Classify companies and assign tiers");
         analyse(resume, out);
         research(out);
-        PhaseStatus aiStatus = !ai.enabled() ? PhaseStatus.SKIPPED : out.limits.isEmpty() ? PhaseStatus.DONE : PhaseStatus.PARTIAL;
-        String aiNote = ai.enabled() ? out.researched + " companies researched this run" : "Needs AI; tiers stay \"Not verified\"";
+        PhaseStatus aiStatus = !ai.enabled() || !ai.searchesWeb() ? PhaseStatus.SKIPPED : out.limits.isEmpty() ? PhaseStatus.DONE : PhaseStatus.PARTIAL;
+        String aiNote = !ai.enabled() ? "Needs AI; tiers stay \"Not verified\""
+                : ai.searchesWeb() ? out.researched + " companies researched this run" : "The free model cannot search the web; tiers stay \"Not verified\"";
         phase(run, out, 10, "Classify companies and assign tiers", aiStatus, aiNote);
         phase(run, out, 11, "Research company quality", aiStatus, aiNote);
 
@@ -344,6 +345,7 @@ public class SearchService {
         companies.ensureStarters();
         String starters = first ? "Starter employers added. " : "";
         if (!ai.enabled()) return starters + "Web discovery needs AI, so only known employers were searched";
+        if (!ai.searchesWeb()) return starters + "The free model cannot search the web, so only known employers were searched";
         try {
             EmployerDiscovery.Found found = discovery.discover(profile, targets.current().titles(), user.current().locations(),
                     companyRepository.findAll().stream().map(Company::getName).toList());
@@ -432,7 +434,7 @@ public class SearchService {
     }
 
     private void research(RunLog out) {
-        if (!ai.enabled()) return;
+        if (!ai.enabled() || !ai.searchesWeb()) return;
         Instant stale = clock.instant().minus(Duration.ofDays(properties.search().companyResearchTtlDays()));
         List<Company> queue = ranked().stream().filter(j -> j.getMatchScore() >= RELEVANT).map(JobPosting::getCompany)
                 .collect(Collectors.toMap(Company::getId, c -> c, (a, b) -> a, LinkedHashMap::new)).values().stream()

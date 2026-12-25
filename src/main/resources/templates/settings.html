@@ -50,7 +50,8 @@
 <form th:if="${jobSearch.on}" th:action="@{/settings/job-search/test}" method="post"><button class="plain">Test the search</button><p class="hint">Counts the jobs for your job titles. This can take a few seconds.</p></form>
 
 <h2 id="ai">AI <span class="badge" th:classappend="${ai.on} ? 'good' : ''" th:text="${ai.on} ? 'On' : 'Off'"></span></h2>
-<p class="muted">Optional for software work, and needed for any other profession. With AI on, the app also researches companies, looks for more employers and tailors your resume. Your resume text and job descriptions then go to the provider you choose, without your email address and phone number. The provider bills you for each use.</p>
+<p class="muted">Optional for software work, and needed for any other profession. With AI on, the app also researches companies, looks for more employers and tailors your resume. With Claude or OpenAI, your resume text and job descriptions go to that provider, without your email address and phone number, and it bills you for each use.</p>
+<p class="muted"><b>Free option:</b> choose an Ollama model. It runs on your computer, needs no key and sends nothing out. Install <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, then run <b>ollama pull qwen3.5:4b</b> (about 3.3 GB). It is slower and less accurate than the paid models, and it cannot search the web, so it does not research companies or find new employers.</p>
 <p class="notice good" role="status" th:if="${aiMessage}" th:text="${aiMessage}"></p>
 <p class="notice bad" role="alert" th:if="${aiError}" th:text="${aiError}"></p>
 <form th:action="@{/settings/ai}" method="post" autocomplete="off">
@@ -70,7 +71,7 @@
 </section>
 </div>
 <button>Save AI settings</button>
-<p class="hint">You only need a key for the provider you choose. Keys are saved on this computer. Anyone who can open the app's files can read them, so remove the key before you pass this computer on.</p>
+<p class="hint">You only need a key for Claude or OpenAI, whichever you choose. The free option needs none. Keys are saved on this computer. Anyone who can open the app's files can read them, so remove the key before you pass this computer on.</p>
 </form>
 <form th:action="@{/settings/ai/test}" method="post"><button class="plain">Test connection</button><p class="hint">Sends one very small request with the saved settings.</p></form>
 </main>

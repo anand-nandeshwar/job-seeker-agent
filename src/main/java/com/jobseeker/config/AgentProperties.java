@@ -26,7 +26,9 @@ public record AgentProperties(
     public enum AiMode { AUTO, ON, OFF }
 
     public enum Provider {
-        CLAUDE("Claude", "claude-opus-5-6"), OPENAI("OpenAI", "gpt-6.2-sol");
+        CLAUDE("Claude", "claude-opus-5-6"), OPENAI("OpenAI", "gpt-6.2-sol"),
+        /** Free, and runs on the user's own computer. No key. */
+        OLLAMA("Ollama", "qwen3.5:4b");
 
         public final String label;
         private final String defaultModel;

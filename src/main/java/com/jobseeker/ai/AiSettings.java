@@ -23,13 +23,16 @@ public class AiSettings {
     private static final String NAME = "ai";
     private static final long MIN_LIMIT = 10_000;
     private static final long MAX_LIMIT = 100_000_000;
+    /** A model without a graphics card reads one job in minutes, not seconds. */
+    private static final int LOCAL_JOBS_PER_RUN = 10;
     private static final Map<Provider, List<String>> VARIABLES = Map.of(
-            Provider.CLAUDE, List.of("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"), Provider.OPENAI, List.of("OPENAI_API_KEY"));
+            Provider.CLAUDE, List.of("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"), Provider.OPENAI, List.of("OPENAI_API_KEY"), Provider.OLLAMA, List.of());
     private static final List<Choice> MODELS = List.of(
             new Choice(Provider.CLAUDE, "claude-opus-5-6", "Claude Opus 5.6 (recommended)"),
             new Choice(Provider.CLAUDE, "claude-sonnet-5-6", "Claude Sonnet 5.6 (costs less)"),
             new Choice(Provider.OPENAI, "gpt-6.2-sol", "GPT-6.2 Sol (recommended)"),
-            new Choice(Provider.OPENAI, "gpt-6.3-astra", "GPT-6.3 Astra (stronger, costs more)"));
+            new Choice(Provider.OPENAI, "gpt-6.3-astra", "GPT-6.3 Astra (stronger, costs more)"),
+            new Choice(Provider.OLLAMA, "qwen3.5:4b", "Qwen 3.5 4B (free, runs on this computer)"));
 
     record Saved(boolean on, Provider provider, String model, long tokenLimit) {}
 
@@ -79,11 +82,12 @@ public class AiSettings {
             boolean on = switch (c.mode()) {
                 case ON -> true;
                 case OFF -> false;
-                case AUTO -> variable != null;
+                // Ollama has no key to find, so choosing it is enough.
+                case AUTO -> variable != null || c.provider() == Provider.OLLAMA;
             };
             // The library reads credentials in the environment itself, along with related settings such as a proxy address.
             String key = variable == null ? store.get(keyName(c.provider())).orElse(null) : null;
-            cached = new AiSetup(c, on, key);
+            cached = new AiSetup(c.provider() == Provider.OLLAMA ? local(c) : c, on, key);
         }
         return cached;
     }
@@ -95,19 +99,37 @@ public class AiSettings {
                 file.maxCompaniesResearchedPerRun(), file.maxWebSearchesPerRequest());
     }
 
+    private AgentProperties.Ai local(AgentProperties.Ai c) {
+        return new AgentProperties.Ai(c.provider(), c.mode(), c.model(), c.effort(),
+                Texts.blank(c.baseUrl()) ? environment.getProperty("OLLAMA_URL", OllamaClient.DEFAULT_URL) : c.baseUrl(), c.maxTokensPerRun(),
+                Math.min(c.maxJobsAnalysedPerRun(), LOCAL_JOBS_PER_RUN), c.maxCompaniesResearchedPerRun(), c.maxWebSearchesPerRequest());
+    }
+
+    private String ollamaUrl() {
+        AgentProperties.Ai c = setup().config();
+        if (c.provider() == Provider.OLLAMA) return c.baseUrl();
+        return file.provider() == Provider.OLLAMA && !Texts.blank(file.baseUrl()) ? file.baseUrl()
+                : environment.getProperty("OLLAMA_URL", OllamaClient.DEFAULT_URL);
+    }
+
     public Overview overview() {
         AiSetup s = setup();
         List<Choice> choices = choices(s);
         Choice chosen = choices.stream().filter(c -> c.provider() == s.config().provider() && c.model().equals(s.config().model())).findFirst().orElseThrow();
-        List<KeyInfo> keys = List.of(Provider.values()).stream()
+        List<KeyInfo> keys = List.of(Provider.CLAUDE, Provider.OPENAI).stream()
                 .map(p -> new KeyInfo(p, variable(p), store.get(keyName(p)).map(AiSettings::ending).orElse(null))).toList();
         return new Overview(s.enabled(), chosen, choices, s.config().maxTokensPerRun(), keys);
     }
 
-    /** The offered models, and the one in use when the configuration names another. */
-    private static List<Choice> choices(AiSetup s) {
+    /** The offered models, those already downloaded to this computer, and the one in use when it is none of these. */
+    private List<Choice> choices(AiSetup s) {
         List<Choice> out = new ArrayList<>(MODELS);
-        if (out.stream().noneMatch(c -> c.model().equals(s.config().model()))) {
+        for (String model : OllamaClient.installed(ollamaUrl())) {
+            if (out.stream().noneMatch(c -> c.provider() == Provider.OLLAMA && c.model().equals(model))) {
+                out.add(new Choice(Provider.OLLAMA, model, model + " (free, downloaded)"));
+            }
+        }
+        if (out.stream().noneMatch(c -> c.provider() == s.config().provider() && c.model().equals(s.config().model()))) {
             out.add(new Choice(s.config().provider(), s.config().model(), s.config().model() + " (from your configuration)"));
         }
         return out;
@@ -133,7 +155,7 @@ public class AiSettings {
     }
 
     private boolean usable(Provider p, KeyChange change) {
-        if (variable(p) != null) return true;
+        if (p == Provider.OLLAMA || variable(p) != null) return true;
         if (change != null && !Texts.blank(change.key())) return true;
         if ((change == null || !change.remove()) && store.get(keyName(p)).isPresent()) return true;
         // Someone who set "on" in the configuration signs in with `ant auth login`, which needs no key.

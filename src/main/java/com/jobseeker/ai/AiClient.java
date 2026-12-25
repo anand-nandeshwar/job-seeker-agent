@@ -20,6 +20,11 @@ public interface AiClient {
     /** @throws AiUnavailableException when no usable answer came back; callers fall back to rules or report the gap. */
     <T> T structured(String system, String user, Class<T> type);
 
+    /** False for a model that only reads and writes, so callers leave out what needs the web. */
+    default boolean searchesWeb() {
+        return true;
+    }
+
     /** @throws AiUnavailableException as above. */
     Research research(String system, String user);
 
