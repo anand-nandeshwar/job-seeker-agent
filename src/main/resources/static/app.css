@@ -113,11 +113,14 @@ details{margin-bottom:14px}details.card{padding:0}summary{padding:15px 22px;curs
 /* written report */
 .prose{padding:26px 32px;overflow-x:auto}.prose h1{font-size:24px}.prose h2{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:20px}.prose h3{font-size:16.5px;margin-top:28px}.prose table{margin:12px 0 20px}.prose p,.prose>ul{max-width:85ch}
 
+.credit{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--muted)}.credit b{display:block}.credit .linkedin{flex:none;display:flex;padding:6px;border-radius:8px;color:var(--muted)}.credit .linkedin:hover{background:var(--soft);color:var(--accent)}.credit .linkedin svg{width:22px;height:22px;fill:currentColor;fill-rule:evenodd}
+.side .credit{margin:8px 0 0;padding:10px 0 0 12px;border-top:1px solid var(--line);justify-content:space-between;font-size:12px}
+.login .credit{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line)}.login .credit b{display:inline}
 .login{max-width:390px;margin:14vh auto 0;padding:32px}.login .brand{padding:0 0 20px;font-size:19px}.login button{width:100%;margin-top:22px}
 
 @media(max-width:1080px){.split{grid-template-columns:minmax(0,1fr)}.filter{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.filter>:first-child{grid-column:1/-1}main{padding:28px 24px 56px}}
 @media(max-width:800px){
-.side{inset:auto 0 0;width:auto;padding:4px 4px max(4px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);z-index:5}.side .brand,.side form,.side .wide{display:none}
+.side{inset:auto 0 0;width:auto;padding:4px 4px max(4px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);z-index:5}.side .brand,.side form,.side .wide,.side .credit{display:none}
 .side nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}.side nav a{position:relative;flex-direction:column;gap:2px;padding:7px 0 5px;font-size:11px;letter-spacing:-.01em}
 .count{position:absolute;top:1px;left:56%;margin:0;min-width:18px;padding:0 5px;line-height:18px;font-size:11px}
 main{margin:0;padding:20px 16px 96px}.login{margin:8vh 16px 0;padding:26px}h1{font-size:23px}
