@@ -299,6 +299,12 @@ class AgentFlowTest {
                 .andExpect(redirectedUrl("/settings#ai")).andExpect(flash().attributeExists("aiMessage"));
         String page = mvc.perform(get("/settings").with(user("me"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(page).doesNotContain(key).containsPattern("placeholder=\"[^\"]+abcd\"").contains("500,000");
+        // The free model needs no key, and the page offers no key box for it.
+        mvc.perform(post("/settings/ai").param("on", "true").param("model", "OLLAMA:qwen3.5:4b").param("tokenLimit", "500,000").with(user("me")).with(csrf()))
+                .andExpect(flash().attribute("aiMessage", org.hamcrest.Matchers.containsString("Ollama")));
+        assertThat(mvc.perform(get("/settings").with(user("me"))).andReturn().getResponse().getContentAsString()).doesNotContain("ollamaKey");
+        mvc.perform(post("/settings/ai").param("model", "CLAUDE:claude-opus-5-6").param("tokenLimit", "500,000").with(user("me")).with(csrf()))
+                .andExpect(flash().attributeExists("aiMessage"));
         mvc.perform(post("/settings/ai").param("on", "true").with(user("me"))).andExpect(status().isForbidden());
     }
 

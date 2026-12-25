@@ -1,5 +1,6 @@
 package com.jobseeker.ai;
 
+import com.jobseeker.config.AgentProperties;
 import java.time.Duration;
 import org.springframework.stereotype.Component;
 
@@ -7,6 +8,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class SwitchingAiClient implements AiClient {
     private static final Duration TEST_TIMEOUT = Duration.ofSeconds(45);
+
+    private static final Duration LOCAL_TEST_TIMEOUT = Duration.ofMinutes(3);
 
     record Probe(boolean ok) {}
 
@@ -23,6 +26,7 @@ public class SwitchingAiClient implements AiClient {
         return switch (setup.config().provider()) {
             case CLAUDE -> new AnthropicAiClient(setup, meter, timeout);
             case OPENAI -> new OpenAiClient(setup, meter, timeout);
+            case OLLAMA -> new OllamaClient(setup, meter, timeout);
         };
     }
 
@@ -43,7 +47,9 @@ public class SwitchingAiClient implements AiClient {
     public void test() {
         AiSetup s = settings.setup();
         // Its own meter: a search that used up its limit must not make a working key look broken.
-        create(new AiSetup(s.config(), true, s.key()), new Meter(), TEST_TIMEOUT)
+        // A model on this computer first has to be loaded, which takes far longer than reaching a service.
+        Duration limit = s.config().provider() == AgentProperties.Provider.OLLAMA ? LOCAL_TEST_TIMEOUT : TEST_TIMEOUT;
+        create(new AiSetup(s.config(), true, s.key()), new Meter(), limit)
                 .structured("This is a connection test.", "Reply with ok set to true.", Probe.class);
     }
 
@@ -55,6 +61,11 @@ public class SwitchingAiClient implements AiClient {
     @Override
     public boolean enabled() {
         return client().enabled();
+    }
+
+    @Override
+    public boolean searchesWeb() {
+        return client().searchesWeb();
     }
 
     @Override

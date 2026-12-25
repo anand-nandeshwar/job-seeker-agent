@@ -356,7 +356,7 @@ public class DashboardController {
         try {
             aiSettings.save(on, model, tokenLimit, Map.of(Provider.CLAUDE, new KeyChange(claudeKey, claudeKeyRemove), Provider.OPENAI, new KeyChange(openaiKey, openaiKeyRemove)));
             flash.addFlashAttribute("aiMessage", !on ? "Saved. AI is off." : "Saved. AI is on, using " + ai.name() + "."
-                    + (before ? "" : " Press \"Test connection\" to check the key. Then upload your resume again on the Home page, so the AI reads it too."));
+                    + (before ? "" : " Press \"Test connection\" to check that it answers. Then upload your resume again on the Home page, so the AI reads it too."));
         } catch (UserFacingException e) {
             flash.addFlashAttribute("aiError", e.getMessage());
         }

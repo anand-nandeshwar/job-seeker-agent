@@ -11,4 +11,6 @@ COPY --from=build /src/target/job-seeker-agent.jar app.jar
 USER agent
 ENV SERVER_ADDRESS=0.0.0.0 AGENT_DATA_DIR=/app/data
 EXPOSE 8080
+# Where a free model running on the host computer is found from inside the container.
+ENV OLLAMA_URL=http://host.docker.internal:11434
 ENTRYPOINT ["java", "-jar", "app.jar"]
