@@ -19,8 +19,10 @@
       <a class="wide" href="/settings" th:attr="aria-current=${active == 'settings' ? 'page' : null}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</a>
     </nav>
     <form th:action="@{/logout}" method="post"><button><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12h-9"/></svg>Sign out</button></form>
+    <p th:replace="~{layout :: credit}"></p>
   </div>
 </th:block>
+<p class="credit" th:fragment="credit"><span>Designed By: <b>Anand Nandeshwar</b></span> <a class="linkedin" href="https://www.linkedin.com/in/anand-nandeshwar/" target="_blank" rel="noopener noreferrer" title="Anand Nandeshwar on LinkedIn" aria-label="Anand Nandeshwar on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 7v8h2.6v-8zm1.3-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM11 10v8h2.6v-4.2c0-1.1.5-1.8 1.5-1.8.9 0 1.3.6 1.3 1.8V18H19v-4.8c0-2.2-1.200-3.4-3-3.4-1.200 0-2 .6-2.4 1.300V10z"/></svg></a></p>
 <th:block th:fragment="notices">
   <p class="notice good" role="status" th:if="${message}" th:text="${message}"></p>
   <p class="notice bad" role="alert" th:if="${error}" th:text="${error}"></p>
