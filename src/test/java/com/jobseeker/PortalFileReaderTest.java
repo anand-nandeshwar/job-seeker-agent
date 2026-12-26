@@ -71,6 +71,28 @@ class PortalFileReaderTest {
         assertThat(c.unreadable()).isEqualTo(1);
     }
 
+    /** The PDF was printed by a browser from a made-up alert, the way a person saves an email. */
+    @Test
+    void readsAnAlertSavedAsPdf() throws java.io.IOException {
+        Contents c = reader.read("pdf", getClass().getResourceAsStream("/alert-printed.pdf").readAllBytes());
+        assertThat(c.unreadable()).isZero();
+        assertThat(c.jobs()).extracting(PortalFileReader.Listing::title).containsExactly(
+                "Senior Java Engineer for Payments and Settlement Platforms", "Backend Developer", "Java Developer");
+        assertThat(c.jobs()).extracting(PortalFileReader.Listing::company).containsExactly("Acme Payments", "Globex", "Initech");
+        assertThat(c.jobs()).extracting(PortalFileReader.Listing::location).first().asString().startsWith("Pune");
+        assertThat(c.jobs()).extracting(PortalFileReader.Listing::url).noneMatch(u -> u.contains("SECRET") || u.contains("src="));
+    }
+
+    @Test
+    void saysWhyAPdfWithoutLinksCannotBeUsed() throws java.io.IOException {
+        try (var document = new org.apache.pdfbox.pdmodel.PDDocument(); var out = new java.io.ByteArrayOutputStream()) {
+            document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            document.save(out);
+            assertThatThrownBy(() -> reader.read("pdf", out.toByteArray())).isInstanceOf(UserFacingException.class).hasMessageContaining("no clickable job links");
+        }
+        assertThatThrownBy(() -> reader.read("pdf", "not a pdf".getBytes())).isInstanceOf(UserFacingException.class);
+    }
+
     @Test
     void readsAJobListAndChecksEachEntry() {
         String full = "Java and Spring Boot. ".repeat(20);

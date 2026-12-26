@@ -218,7 +218,7 @@ public class DashboardController {
         PortalImport.Result total = PortalImport.nothing();
         for (MultipartFile file : files) {
             requireFile(file);
-            total = total.plus(portals.load(DocumentText.extension(file.getOriginalFilename(), Set.of("eml", "json")), file.getBytes()));
+            total = total.plus(portals.load(DocumentText.extension(file.getOriginalFilename(), Set.of("eml", "pdf", "json")), file.getBytes()));
         }
         total.added().forEach(j -> scoring.score(j, resume));
         if (total.seen() == 0) throw new UserFacingException("I found no jobs in this file. Is it a job alert email from LinkedIn, Naukri or Indeed?");

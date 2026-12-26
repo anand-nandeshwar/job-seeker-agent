@@ -30,7 +30,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Reads jobs out of files the user saved: job alert emails (.eml) and job lists (.json).
+ * Reads jobs out of files the user saved: job alert emails (.eml, or saved as .pdf) and job lists (.json).
  * It never opens a link from a file and never contacts a portal.
  */
 @Component
@@ -90,7 +90,11 @@ public class PortalFileReader {
     private record Piece(String text, String href) {}
 
     public Contents read(String extension, byte[] content) {
-        Contents c = extension.equals("eml") ? email(content) : list(content);
+        Contents c = switch (extension) {
+            case "eml" -> email(content);
+            case "pdf" -> pdf(content);
+            default -> list(content);
+        };
         if (c.jobs().size() > MAX_JOBS) throw new UserFacingException("This file has more than " + MAX_JOBS + " jobs. Please split it.");
         return c;
     }
@@ -104,9 +108,24 @@ public class PortalFileReader {
         } catch (MessagingException | IOException e) {
             throw new UserFacingException("I could not read this email. Please save it again as an .eml file.", e);
         }
-        if (html == null) return new Contents(List.of(), 0);
+        return html == null ? new Contents(List.of(), 0) : alert(pieces(html));
+    }
 
-        List<Piece> pieces = pieces(html);
+    private Contents pdf(byte[] content) {
+        List<Piece> pieces = new ArrayList<>();
+        for (PdfPieces.Run run : PdfPieces.read(content)) {
+            for (String part : run.text().split("\\s[·•|]\\s")) {
+                if (!part.isBlank()) pieces.add(new Piece(part.strip(), run.href()));
+            }
+        }
+        if (pieces.stream().noneMatch(p -> link(p.href()).isPresent())) {
+            throw new UserFacingException("This PDF has no clickable job links, so I cannot tell which jobs are in it. "
+                    + "Open the email and save it as a PDF from your browser's print window, or upload the .eml file.");
+        }
+        return alert(pieces);
+    }
+
+    private Contents alert(List<Piece> pieces) {
         Map<String, Listing> found = new LinkedHashMap<>();
         int unreadable = 0;
         for (int i = 0; i < pieces.size(); i++) {

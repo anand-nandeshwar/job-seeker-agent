@@ -40,9 +40,17 @@ Both sign-ins give only the person's name, email and photo. LinkedIn sign-in doe
 
 To decide first: where to host it, the budget, and who pays for AI, since users of a public portal won't bring their own key.
 
-## 3. Forwarded job alerts
+## 3. Job alerts from email
 
-- [ ] Give each user a private email address in the portal. LinkedIn, Naukri and Indeed alerts forwarded there are added to their list automatically
+Today users save each alert email and upload it. Reading the inbox would do that for them.
+
+- [ ] Gmail: enter the address and a Google app password in **Settings**. The app password needs 2-Step Verification
+- [ ] Outlook: sign in through Microsoft, because Outlook [no longer accepts app passwords](https://support.mozilla.org/en-US/kb/microsoft-oauth-authentication-and-thunderbird-202) for this. It needs an app registered with Microsoft
+- [ ] For both: read only the LinkedIn, Naukri and Indeed emails, without marking, moving or deleting anything. Check with the daily search or on request, and skip jobs already listed
+- [ ] Tell users before they connect that the access covers their whole mailbox, and encrypt what is saved
+- [ ] Check the reader against real alert emails first
+- [ ] For the hosted portal, check what Google and Microsoft require before an app may read other people's mail
+- [ ] As an alternative in the portal, give each user a private email address in the portal. LinkedIn, Naukri and Indeed alerts forwarded there are added to their list automatically
 
 ## 4. Partnerships
 
@@ -58,6 +66,7 @@ To decide first: where to host it, the budget, and who pays for AI, since users 
 ## Still to test with real data
 
 - Adzuna, Claude and OpenAI with real keys
+- The free model with a real Ollama install
 - A real resume
 - Real alert emails from LinkedIn and Naukri
 

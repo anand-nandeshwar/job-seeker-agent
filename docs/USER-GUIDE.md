@@ -68,7 +68,7 @@ The app works without AI, but does less:
 
 You have three choices. Claude and OpenAI are paid services, billed separately from a claude.ai or ChatGPT subscription, and need your own API key from [Claude Console](https://platform.claude.com/settings/keys) or [OpenAI Platform](https://platform.openai.com/api-keys). The third is free:
 
-**Free, on your own computer.** Install [Ollama](https://ollama.com/download), then type `ollama pull qwen3.5:4b` in a terminal. It downloads about 3.3 GB. In the steps below, choose **Qwen 3.5 4B** and leave the key boxes empty. Nothing is sent off your computer. It is slower and less accurate, needs a computer with 8 GB of memory or more, and cannot search the web, so it does not research companies or find new employers.
+#### Claude or OpenAI (paid)
 
 1. Open **Settings** and go to **AI**.
 2. Tick **Use AI** and choose a **Model**. The one marked "recommended" is a good start.
@@ -81,6 +81,23 @@ You have three choices. Claude and OpenAI are paid services, billed separately f
 With Claude or OpenAI, your resume text is sent only to the provider you choose, without your email address and phone number, but with your name. With Ollama it stays on your computer.
 
 The key is saved on this computer, and the page only ever shows its last four characters. Anyone who can open the app's files can read it, so tick **Remove the saved key** before you pass the computer on.
+
+#### Free, on your own computer
+
+This uses [Ollama](https://ollama.com/download). It needs no account or key, and nothing is sent off your computer.
+
+1. Install [Ollama](https://ollama.com/download) and leave it running.
+2. Open a terminal and download the model, about 3.3 GB:
+
+   ```powershell
+   ollama pull qwen3.5:4b
+   ```
+
+3. In the app, open **Settings** and go to **AI**. Tick **Use AI**, choose **Qwen 3.5 4B** and leave the key boxes empty.
+4. Press **Save AI settings**, then **Test connection**. The first answer can take a few minutes.
+5. Upload your resume again on **Home**, so the model reads it too.
+
+It is slower and less accurate than the paid models, and needs a computer with 8 GB of memory or more, preferably 16 GB. It cannot search the web, so it does not research companies or find new employers, and it reads at most 10 job descriptions in a search.
 
 ### Add the job search service
 
@@ -122,6 +139,14 @@ Recent jobs come first. A posting older than 30 days moves down the list, and fu
 
 Open a job to see which skills you have and which are missing. A score is a guide, so read the job description before you decide.
 
+### Find your way around the Jobs page
+
+- **Found by search** lists what the app collected itself. Below it, **Not scored yet** holds those still waiting for a score.
+- **From your job alert emails** lists the jobs you uploaded.
+- **Added by you** lists the jobs you pasted in.
+
+To filter, set the boxes and press **Show matching jobs**. **Search**, **Tier** and **Posted within** (24 hours to 30 days) work on all three lists, but not on **Not scored yet**. **Minimum match** works only on **Found by search**. If a job you added seems to be missing, set **Posted within** back to **Any time**, because that filter hides jobs with no posting date.
+
 ## 7. Add jobs from LinkedIn, Naukri and Indeed
 
 The app doesn't sign in to these sites or read them, because they restrict automated access. You use your own account there and bring the jobs in. There are three ways.
@@ -129,7 +154,9 @@ The app doesn't sign in to these sites or read them, because they restrict autom
 ### Import job alert emails
 
 1. In your own account on each site, turn on job alerts by email. See the help pages of [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279) and [Naukri](https://www.naukri.com/alert/custom).
-2. When an alert arrives, save the email as an `.eml` file. In Gmail on a computer, open the email, press the three dots and choose **Download message**. Other mail programs often call it **Save as** or **Download**. Outlook's `.msg` files don't work.
+2. When an alert arrives, save the email as an `.eml` or `.pdf` file. For `.eml`: In Gmail on a computer, open the email, press the three dots and choose **Download message**. Other mail programs often call it **Save as** or **Download**. Outlook's `.msg` files don't work.
+
+   For `.pdf`, open the email in your browser, choose print, and pick **Save as PDF**. Don't pick **Microsoft Print to PDF**: it drops the links, and the app needs them to tell the jobs apart. A scan or screenshot of an email doesn't work either. `.eml` is the more reliable of the two.
 3. In the app, open **Jobs**, press **Add a job**, open **Upload job alert emails**, choose one or more files and press **Upload and add jobs**. They are listed under **From your job alert emails**.
 4. Alerts usually leave out the job description, so these jobs have no score at first. Open one you like, press **Open the posting**, copy the whole description, paste it into the app and press **Save and score**.
 
@@ -206,8 +233,11 @@ After you change `.env` or get a newer version of the project, run the command f
 | "port is already allocated" | Another program uses port 8080. Close it, or change `127.0.0.1:8080:8080` to `127.0.0.1:8090:8080` in `docker-compose.yml` and open http://127.0.0.1:8090 |
 | The username or password is wrong | Use `agent` and `jobseeker`. If you set `AGENT_UI_PASSWORD` in `.env`, use that one, and run the command from step 3 again after changing it |
 | "Not set yet" on the Home page | Open **Settings**, fill in what it names and press **Save settings** |
+| "This PDF has no clickable job links" | Save the email again with **Save as PDF** in your browser's print window, or download it as `.eml` |
 | An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |
 | "AI is off" on the Home page | Open **Settings**, tick **Use AI** under **AI** and press **Save AI settings** |
+| "Ollama could not be reached or took too long" | Open Ollama, then test again. The first answer can take a few minutes |
+| "Ollama does not have the model" | Run the `ollama pull` command that the message shows |
 | **Test connection** fails | "Rejected the credentials" means the key is wrong or was deleted, so paste a new one. If the credit is used up, add credit with the provider |
 | Few or no jobs | On **Jobs**, lower **Minimum match**. Check your cities under **Settings**. Under **Job titles** there, add other titles that employers use for your work. For work outside software, [add the job search service](#add-the-job-search-service) and turn on AI |
 | "I could not tell from your resume which jobs to look for" | Open **Settings** and enter your job titles. For work outside software, turn on AI first, then upload your resume again |
