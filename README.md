@@ -144,6 +144,8 @@ Stop it with `docker stop job-seeker` and start it again with `docker start job-
 
 #### Publish the image
 
+The [publishing guide](docs/PUBLISHING.md) has every step, including what to check first.
+
 The image holds only the built app. Your resume, keys and settings are not in it. Replace `yourname` with your Docker Hub username, and create the repository as private first if it should not be public:
 
 ```powershell
@@ -247,3 +249,7 @@ The tests use a made-up resume and local stand-ins for the job feeds, Adzuna, th
 | `common` | Shared helpers |
 | `ai` | AI settings, and the code that calls Claude, OpenAI or Ollama |
 | `web` | Pages |
+
+## License
+
+[MIT](LICENSE). Anyone may use, change and share this project, as long as they keep the copyright notice. It comes with no warranty. The job sites and services it reads keep their own terms.
