@@ -10,48 +10,29 @@ You give it your resume. It searches live listings for jobs in India that suit y
 
 It runs on your own computer, for one person. If two people want to use it, each needs their own copy.
 
-## 1. Install
+## 1. Install Docker
 
-1. Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and open it. Wait until it says it is running.
-2. Get a copy of the project folder.
-3. Open a terminal in that folder. On Windows, right-click inside the folder and choose **Open in Terminal**.
+Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and open it. Wait until it says it is running. You don't need Java or a copy of the project.
 
-If you prefer to run it without Docker, see [Start it in the README](../README.md#start-it).
+## 2. Start the app
 
-## 2. Prepare the settings files
-
-Do this before you search. The app starts without any personal details. Anything you leave empty is left out of the scores, and you answer it yourself when you apply.
-
-Make your own copies of the two settings files:
+Open a terminal (on Windows, search the Start menu for **PowerShell**), paste this line and press Enter:
 
 ```powershell
-cp config/agent.example.yml config/agent.yml
+docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data ghcr.io/anand-nandeshwar/job-seeker-agent:latest
 ```
 
-```powershell
-cp .env.example .env
-```
+The first start downloads the app and can take several minutes.
 
-You can leave `config/agent.yml` as it is. You enter your cities, salary and notice period in the app itself, in [step 5](#5-run-your-first-search).
+## 3. Sign in
 
-Open `.env` in a text editor such as Notepad:
+Open http://127.0.0.1:8080. The username is `agent` and the password is `jobseeker`. If the page doesn't open, wait a minute and try again.
 
-| Setting | What to enter |
-|---|---|
-| `DB_PASSWORD` | Any password. You won't need to type it again |
-| `AGENT_UI_PASSWORD` | Leave it empty to use the standard password, `jobseeker` |
+Everyone who has this guide knows that password, so keep `127.0.0.1:` in the command: it lets only your computer reach the app.
 
-Leave the other lines as they are. You can [turn on AI](#4-turn-on-ai-optional) in the app later.
+The app starts empty, without any personal details. You enter yours in [step 5](#5-run-your-first-search), and they stay on your computer.
 
-Never share `.env` or `config/agent.yml`. They hold your passwords and salary.
-
-## 3. Start the app
-
-```powershell
-docker compose up -d --build
-```
-
-The first start downloads what it needs and can take several minutes. Then open http://127.0.0.1:8080 and sign in. The username is `agent` and the password is `jobseeker`, unless you set another in `AGENT_UI_PASSWORD`. Everyone who has this guide knows the standard password, so keep the app on your own computer. If the page doesn't open, wait a minute and try again.
+If you would rather build the app yourself or use PostgreSQL, see [the README](../README.md#docker-with-postgresql).
 
 ## 4. Turn on AI (optional)
 
@@ -205,33 +186,40 @@ You can record recruiter details, interviews and follow-up dates on the same pag
 Stop the app. Your data is kept:
 
 ```powershell
-docker compose stop
+docker stop job-seeker
 ```
 
 Start it again:
 
 ```powershell
-docker compose start
+docker start job-seeker
 ```
 
-After you change `config/agent.yml`:
+Get a newer version. Run these three lines one after another:
 
 ```powershell
-docker compose restart agent
+docker pull ghcr.io/anand-nandeshwar/job-seeker-agent:latest
 ```
 
-After you change `.env` or get a newer version of the project, run the command from [step 3](#3-start-the-app) again.
+```powershell
+docker rm -f job-seeker
+```
 
-**Don't run `docker compose down -v`** unless you want to delete your resume, jobs and applications for good.
+```powershell
+docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data ghcr.io/anand-nandeshwar/job-seeker-agent:latest
+```
+
+**Don't run `docker volume rm jobseeker-data`** unless you want to delete your resume, jobs and applications for good.
 
 ## If something goes wrong
 
 | Problem | What to do |
 |---|---|
 | "Cannot connect to the Docker daemon", or a similar message | Open Docker Desktop, wait until it is running, and try again |
-| The page doesn't open | Wait a minute, then try again. If it still fails, run `docker compose logs agent` and read the last lines |
-| "port is already allocated" | Another program uses port 8080. Close it, or change `127.0.0.1:8080:8080` to `127.0.0.1:8090:8080` in `docker-compose.yml` and open http://127.0.0.1:8090 |
-| The username or password is wrong | Use `agent` and `jobseeker`. If you set `AGENT_UI_PASSWORD` in `.env`, use that one, and run the command from step 3 again after changing it |
+| The page doesn't open | Wait a minute, then try again. If it still fails, run `docker logs job-seeker` and read the last lines |
+| "port is already allocated" | Another program uses port 8080. Run `docker rm -f job-seeker`, then the command from [step 2](#2-start-the-app) with `127.0.0.1:8085:8080` in place of `127.0.0.1:8080:8080`, and open http://127.0.0.1:8085 |
+| "The container name \"/job-seeker\" is already in use" | The app is already installed. Run `docker start job-seeker` |
+| The username or password is wrong | Use `agent` and `jobseeker` |
 | "Not set yet" on the Home page | Open **Settings**, fill in what it names and press **Save settings** |
 | "This PDF has no clickable job links" | Save the email again with **Save as PDF** in your browser's print window, or download it as `.eml` |
 | An import finds no jobs, or misses some | The site may have changed how its emails look. Paste those jobs in one by one |

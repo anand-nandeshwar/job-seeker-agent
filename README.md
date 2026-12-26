@@ -2,6 +2,8 @@
 
 A private web app that runs on your own computer. It reads your resume, finds jobs in India that suit it, scores them, prepares applications and tracks them. **It never submits an application.** You approve each one, apply on the employer's page, and record the confirmation.
 
+**Just want to use it?** Run the [ready-made Docker image](#docker-image).
+
 **New here? Follow the [user guide](docs/USER-GUIDE.md).** It covers installing, your first search and applying, step by step. See the [roadmap](docs/ROADMAP.md) for what may come next.
 
 ## What it does
@@ -128,43 +130,17 @@ Saving the page scores your jobs again and updates the answers in applications t
 
 ### Docker image
 
-One container with the built-in database. It needs only Docker. Build it from the project folder:
+A ready-made image is published for Intel or AMD computers and Apple Silicon Macs. It is one container with the built-in database, and needs only Docker: no Java, Maven or project folder.
 
 ```powershell
-docker build -t job-seeker-agent .
-```
-
-```powershell
-docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data job-seeker-agent
+docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data ghcr.io/anand-nandeshwar/job-seeker-agent:latest
 ```
 
 Open http://127.0.0.1:8080 and sign in as `agent` with `jobseeker`. Keep `127.0.0.1:` in the command, so that only your computer can reach the app. If port 8080 is busy, use `127.0.0.1:8085:8080` and open port 8085.
 
-Stop it with `docker stop job-seeker` and start it again with `docker start job-seeker`. To update, build the new version, run `docker rm -f job-seeker` and run the `docker run` command again. Your data stays in the `jobseeker-data` volume.
+Stop it with `docker stop job-seeker` and start it again with `docker start job-seeker`. To update, run `docker pull ghcr.io/anand-nandeshwar/job-seeker-agent:latest` and `docker rm -f job-seeker`, then the `docker run` command again. Your data stays in the `jobseeker-data` volume.
 
-#### Publish the image
-
-The [publishing guide](docs/PUBLISHING.md) has every step, including what to check first.
-
-The image holds only the built app. Your resume, keys and settings are not in it. Replace `yourname` with your Docker Hub username, and create the repository as private first if it should not be public:
-
-```powershell
-docker login
-```
-
-```powershell
-docker tag job-seeker-agent yourname/job-seeker-agent:0.1.0
-```
-
-```powershell
-docker push yourname/job-seeker-agent:0.1.0
-```
-
-Others run the `docker run` command above with `yourname/job-seeker-agent:0.1.0` as the image name. This builds for the kind of computer you build on. To cover both Intel or AMD computers and Apple Silicon Macs, publish with one command instead:
-
-```powershell
-docker buildx build --platform linux/amd64,linux/arm64 -t yourname/job-seeker-agent:0.1.0 --push .
-```
+To build your own image from the source instead, run `docker build -t job-seeker-agent .` and use `job-seeker-agent` as the image name.
 
 The image is for use on each person's own computer. Don't host it as a website: it has one user and a password that everyone knows.
 

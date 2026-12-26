@@ -61,7 +61,7 @@ Today users save each alert email and upload it. Reading the inbox would do that
 - **Reminders:** show follow-ups that are due on the Home page, and optionally email the user when the daily search finds strong matches.
 - **More employers:** read more career sites, such as those on Workday, where their rules allow it.
 - **Interview preparation:** likely questions and topics to revise for each job. Needs AI.
-- **Docker image:** publish it so that others can download and run the app. Registry, and public or private, are undecided.
+- **Docker image:** published as `ghcr.io/anand-nandeshwar/job-seeker-agent:latest`. A new version tag publishes an update.
 
 ## Still to test with real data
 
