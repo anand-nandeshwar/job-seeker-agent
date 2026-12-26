@@ -6,7 +6,7 @@ This publishes the app as a Docker image, so that others can download it and run
 
 | Check | What to do |
 |---|---|
-| **Old commits hold personal salary figures** | The current test files use made-up numbers, but commits before that change still hold real ones. If the repository is public, anyone can read them there. Make it private (on GitHub: **Settings**, then **General**, **Danger Zone**, **Change visibility**), or rewrite the history |
+| **No personal details in the code** | Check that test files, sample files and settings hold only made-up values. Git keeps older versions too, so anyone who can see a public repository can read its history |
 | Your commit email | Commits carry an author email, visible to anyone who can see the repository |
 | Your name and LinkedIn link | The login page and menu show them to everyone who runs the image |
 | Licence | The project is under the [MIT licence](../LICENSE): others may use and change it if they keep your copyright notice. Commit `LICENSE` before you publish |
@@ -107,7 +107,7 @@ Now choose **one** of the two ways below. The first is recommended: GitHub build
 4. On GitHub, open **Actions** and wait for **publish-image** to turn green.
 5. Open your GitHub profile, then **Packages**, then **job-seeker-agent**. A new package [starts as private](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). To let anyone download it, go to **Package settings**, **Change visibility**, **Public**. A public package can't be made private again.
 
-Your image is then `ghcr.io/anand-nandeshwar/job-seeker-agent:0.1.0`.
+Your image is then `ghcr.io/your-github-name/job-seeker-agent:0.1.0`, with your own GitHub name.
 
 ## 3. Way B: Docker Hub, built on your computer
 
@@ -130,7 +130,7 @@ Your image is then `ghcr.io/anand-nandeshwar/job-seeker-agent:0.1.0`.
 Use your image name in place of the one below. They need only [Docker Desktop](https://docs.docker.com/get-started/get-docker/).
 
 ```powershell
-docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data ghcr.io/anand-nandeshwar/job-seeker-agent:latest
+docker run -d --name job-seeker -p 127.0.0.1:8080:8080 -v jobseeker-data:/app/data ghcr.io/your-github-name/job-seeker-agent:latest
 ```
 
 Then they open http://127.0.0.1:8080 and sign in with `agent` / `jobseeker`. Tell them:
@@ -147,7 +147,7 @@ Commit and push your changes. Then, for way A, tag the next version (`v0.1.1`) a
 Users update like this. Their data stays in the volume.
 
 ```powershell
-docker pull ghcr.io/anand-nandeshwar/job-seeker-agent:latest
+docker pull ghcr.io/your-github-name/job-seeker-agent:latest
 ```
 
 ```powershell

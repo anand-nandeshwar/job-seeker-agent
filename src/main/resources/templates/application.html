@@ -2,15 +2,17 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Application')}"></head>
 <body>
-<th:block th:replace="~{layout :: nav}"></th:block>
+<th:block th:replace="~{layout :: nav('applications')}"></th:block>
 <main>
 <th:block th:replace="~{layout :: notices}"></th:block>
 <h1 th:text="${app.job.title}"></h1>
-<p><b th:text="${app.job.company.name}"></b>. Status: <b th:text="${app.status.label}"></b>. <a th:href="@{/jobs/{id}(id=${app.job.id})}">Job details and scores</a></p>
-<section class="card" th:if="${pack == null}"><p>No application has been prepared yet.</p><form th:action="@{/jobs/{id}/prepare(id=${app.job.id})}" method="post"><button>Prepare application</button></form></section>
+<p><b th:text="${app.job.company.name}"></b> <span class="badge" th:classappend="${@view.statusTone(app.status)}" th:text="${app.status.label}"></span> <a th:href="@{/jobs/{id}(id=${app.job.id})}">Job details and scores</a></p>
+<br>
+<ol class="steps" th:with="at=${@view.step(app.status)}" th:if="${@view.step(app.status) >= 0}" aria-label="Progress"><li th:each="s,i : ${ {'Prepare', 'Approve', 'Apply', 'Follow up'} }" th:class="${i.index < at ? 'done' : i.index == at ? 'now' : ''}" th:attr="aria-current=${i.index == at ? 'step' : null}" th:text="${s}"></li></ol>
+<section class="card next" th:if="${pack == null}"><div><h2>Not prepared yet</h2><p>I draft the cover letter and answers. You check them before anything else happens.</p></div><form th:action="@{/jobs/{id}/prepare(id=${app.job.id})}" method="post"><button>Prepare application</button></form></section>
 <th:block th:if="${pack}">
-<section class="card" th:if="${app.status.name() == 'APPROVAL_PENDING'}"><h2>Your approval is needed</h2>
-  <p>Check the resume, cover letter and answers below. Approving does not send anything.</p>
+<section class="card next" th:if="${app.status.name() == 'APPROVAL_PENDING'}"><div><h2>Your approval is needed</h2>
+  <p>Check the resume, cover letter and answers below. Approving does not send anything.</p></div>
   <form th:action="@{/applications/{id}/approve(id=${app.id})}" method="post"><input type="hidden" name="packageHash" th:value="${app.packageHash}"><button>Approve this package</button></form></section>
 <section class="card" th:if="${app.status.name() == 'READY_TO_APPLY'}"><h2>Apply now</h2>
   <p>Approved by <span th:text="${app.approvedBy}"></span>, <span th:text="${@view.time(app.approvedAt)}"></span>. Submit it on the employer's page, then record what the page confirmed.</p>
@@ -23,10 +25,10 @@
     <p>Original: <span th:text="${pack.originalResume()}"></span></p><p class="muted">Prepared by <span th:text="${pack.preparedBy()}"></span>.</p>
     <th:block th:unless="${#lists.isEmpty(pack.removedClaims())}"><h3>Removed by the fact check</h3><ul><li th:each="r : ${pack.removedClaims()}" th:text="${r}"></li></ul></th:block></section>
   <section class="card"><h2>Form answers</h2>
-    <table><tr th:each="a : ${pack.answers()}"><td th:text="${a.question()}"></td><td th:if="${a.value() != null}" th:text="${a.value()}"></td><td th:if="${a.value() == null}" class="warn">You must answer this</td></tr></table></section>
+    <table class="kv"><tr th:each="a : ${pack.answers()}"><td th:text="${a.question()}"></td><td th:if="${a.value() != null}" th:text="${a.value()}"></td><td th:if="${a.value() == null}" ><span class="badge warn">You must answer this</span></td></tr></table></section>
 </div>
-<section class="card" data-gap th:if="${pack.tailoredResume()}"><h2>Tailored resume</h2>
-  <p><b th:text="${pack.tailoredResume().headline()}"></b></p><p th:text="${pack.tailoredResume().summary()}"></p><p th:text="${#strings.listJoin(pack.tailoredResume().skills(), ', ')}"></p>
+<section class="card" th:if="${pack.tailoredResume()}"><h2>Tailored resume</h2>
+  <p><b th:text="${pack.tailoredResume().headline()}"></b></p><p th:text="${pack.tailoredResume().summary()}"></p><ul class="chips"><li th:each="s : ${pack.tailoredResume().skills()}" th:text="${s}"></li></ul>
   <th:block th:each="r : ${pack.tailoredResume().experience()}"><h3><span th:text="${r.title()}"></span>, <span th:text="${r.employer()}"></span> <span class="muted" th:text="${r.period()}"></span></h3><ul><li th:each="b : ${r.bullets()}" th:text="${b}"></li></ul></th:block></section>
 <section class="card"><h2>Cover letter</h2>
   <form th:if="${app.status.name() == 'APPROVAL_PENDING' or app.status.name() == 'READY_TO_APPLY'}" th:action="@{/applications/{id}/cover-letter(id=${app.id})}" method="post"><textarea class="letter" name="text" aria-label="Cover letter" th:text="${pack.coverLetter()}"></textarea><button class="plain">Save changes</button></form>
@@ -39,7 +41,7 @@
       <label for="f">Follow up on</label><input id="f" name="followUp" type="date" th:value="${app.followUpOn}"><label for="n">Notes</label><textarea id="n" name="notes" th:text="${app.notes}"></textarea><button class="plain">Save</button></form></section>
   <section class="card"><h2>Status and history</h2>
     <form class="row" th:action="@{/applications/{id}/status(id=${app.id})}" method="post"><div><label for="s">Change status</label><select id="s" name="status"><option th:each="s : ${app.status.manualNext()}" th:value="${s}" th:text="${s.label}"></option></select></div><button class="plain">Change</button></form>
-    <ul><li th:each="e : ${events}"><b th:text="${e.toStatus.label}"></b> <span class="muted" th:text="${@view.time(e.occurredAt)} + ', ' + ${e.actor}"></span><br><span th:text="${e.detail}"></span></li></ul></section>
+    <ul class="timeline"><li th:each="e : ${events}"><b th:text="${e.toStatus.label}"></b> <span class="muted" th:text="${@view.time(e.occurredAt)} + ', ' + ${e.actor}"></span><br><span th:text="${e.detail}"></span></li></ul></section>
 </div>
 </main>
 </body>
