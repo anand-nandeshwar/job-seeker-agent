@@ -41,8 +41,8 @@
 <p class="muted">I do not read LinkedIn, Naukri and similar portals myself. Bring jobs from there in one of these two ways.</p>
 <details class="card">
   <summary>Upload job alert emails</summary>
-  <div><p>Upload the job alert emails they send you, saved as .eml files, or a job list saved as a .json file. The user guide explains both.</p>
-  <form th:action="@{/jobs/import}" method="post" enctype="multipart/form-data"><label for="files">One or more .eml or .json files</label><input id="files" type="file" name="files" accept=".eml,.json" multiple required><button>Upload and add jobs</button></form>
+  <div><p>Upload the job alert emails they send you, saved as .eml or .pdf files, or a job list saved as a .json file. The user guide explains both.</p>
+  <form th:action="@{/jobs/import}" method="post" enctype="multipart/form-data"><label for="files">One or more .eml, .pdf or .json files</label><input id="files" type="file" name="files" accept=".eml,.pdf,.json" multiple required><button>Upload and add jobs</button></form>
   <details class="info"><summary aria-label="What does uploading do?" title="What does uploading do?">i</summary><p>LinkedIn, Naukri and Indeed email you new jobs. Save those emails as files and upload them here. Each job in them is added under "From your job alert emails", so you keep them all in one place.</p></details></div>
 </details>
 <details class="card">
