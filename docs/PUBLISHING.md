@@ -39,59 +39,11 @@ Now choose **one** of the two ways below. The first is recommended: GitHub build
 
 ## 2. Way A: GitHub Container Registry, built by GitHub
 
-1. Create the file `.github/workflows/publish.yml` with this content:
-
-   ```yaml
-   name: publish-image
-   on:
-     push:
-       tags: ['v*']
-   permissions:
-     contents: read
-     packages: write
-   jobs:
-     image:
-       runs-on: ubuntu-latest
-       steps:
-         - uses: actions/checkout@v7
-         - uses: actions/setup-java@v4
-           with: { distribution: temurin, java-version: 21, cache: maven }
-         - run: mvn -B verify
-         - uses: docker/setup-qemu-action@v4
-         - uses: docker/setup-buildx-action@v4
-         - uses: docker/login-action@v4
-           with:
-             registry: ghcr.io
-             username: ${{ github.actor }}
-             password: ${{ secrets.GITHUB_TOKEN }}
-         - uses: docker/metadata-action@v6
-           id: meta
-           with:
-             images: ghcr.io/${{ github.repository }}
-             tags: |
-               type=semver,pattern={{version}}
-               type=raw,value=latest
-         - uses: docker/build-push-action@v7
-           with:
-             context: .
-             platforms: linux/amd64,linux/arm64
-             push: true
-             tags: ${{ steps.meta.outputs.tags }}
-             labels: ${{ steps.meta.outputs.labels }}
-   ```
-
-2. Commit it and push:
+1. The workflow is in [`.github/workflows/publish.yml`](../.github/workflows/publish.yml). It runs only when you push a tag that starts with `v`.
+2. Make sure your latest commits are on GitHub:
 
    ```powershell
-   git add .github/workflows/publish.yml Dockerfile
-   ```
-
-   ```powershell
-   git commit -m "Publish the Docker image when a version is tagged"
-   ```
-
-   ```powershell
-   git push
+   git push origin main
    ```
 
 3. Tag a version. **This is the step that publishes.**
