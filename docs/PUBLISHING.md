@@ -6,7 +6,7 @@ This publishes the app as a Docker image, so that others can download it and run
 
 | Check | What to do |
 |---|---|
-| **Your salary figures are in the code** | `src/test/java/com/jobseeker/TestSupport.java` holds them, including in older commits. If the repository is public, anyone can read them. Make it private (on GitHub: **Settings**, then **General**, **Danger Zone**, **Change visibility**), or replace the figures and clean the history |
+| **Old commits hold personal salary figures** | The current test files use made-up numbers, but commits before that change still hold real ones. If the repository is public, anyone can read them there. Make it private (on GitHub: **Settings**, then **General**, **Danger Zone**, **Change visibility**), or rewrite the history |
 | Your commit email | Commits carry an author email, visible to anyone who can see the repository |
 | Your name and LinkedIn link | The login page and menu show them to everyone who runs the image |
 | Licence | The project is under the [MIT licence](../LICENSE): others may use and change it if they keep your copyright notice. Commit `LICENSE` before you publish |
