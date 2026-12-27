@@ -10,7 +10,7 @@
 - { name: Kotlin, category: BACKEND, aliases: [kotlin] }
 - { name: Scala, category: BACKEND, aliases: [scala] }
 - { name: Python, category: BACKEND, aliases: [python] }
-- { name: Go, category: BACKEND, aliases: [golang, "re:\\bGo(?=\\s*(?:[,/).;]|or\\b|and\\b|lang))"] }
+- { name: Go, category: BACKEND, aliases: [golang, "re:\\bGo(?=\\s*(?:[,/).;]|or\\b|and\\b|lang))", "re:(?<=\\b(?:in|with|using) )Go\\b(?![- ]?to\\b)"] }
 - { name: Node.js, category: BACKEND, aliases: [node.js, nodejs, nestjs, express.js] }
 - { name: C#/.NET, category: BACKEND, aliases: ["c#", .net, asp.net, dotnet] }
 - { name: C/C++, category: BACKEND, aliases: [c++, "c/c++"] }

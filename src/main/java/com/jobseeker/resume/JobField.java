@@ -54,7 +54,7 @@ public enum JobField {
             Set.of(), Set.of());
 
     private static final Pattern ENGINEERING = words(
-            "engineer|engineering lead|developer|architect|sde|sdet|programmer|tech(?:nical)? lead|member of technical staff|mts|staff|principal|consultant|specialist");
+            "engineer|engineering lead|developer|architect|sde|sdet|programmer|tech(?:nical)? lead|member of technical staff|mts|staff|principal|(?:software|java|technical|cloud|devops|integration|identity|security|application) (?:consultant|specialist)");
     /** Clearly different professions or levels for a backend developer. Everything else is left to the resume match. */
     private static final Pattern NOT_BACKEND = words(
             "intern|internship|trainee|fresher|apprentice|graduate|sales|pre-?sales|account|marketing|recruit\\w*|talent|hr|finance|legal|customer|support|success|"

@@ -179,6 +179,10 @@ A `.json` list of up to 200 jobs. `title`, `company` and `url` are required. A d
 - Scores are calculated in code, not by the AI. The AI only supplies evidence, and its quotes are checked against the resume and the job description.
 - The overall score is 40% resume match, 30% company quality, 15% salary, 10% career growth and 5% location.
 - The match score is weighted for the field your resume belongs to. Testing skills count most for a tester, for example. Outside software, professional skills count 60%, licences and qualifications 20%, and experience and leadership 20%.
+- Must-haves and skills in the job title count most. A skill that you list without showing its use, or one close to a skill you have, such as Azure when you know AWS, counts in part.
+- Points come off for must-haves you lack, and for jobs that ask for much more experience than your resume shows.
+- A job that asks only for programming languages you do not know scores 50 at most.
+- What an employer writes about itself, its hiring process or the law is not read as a requirement.
 - Outside software, only jobs that the AI has read get a score.
 - A required licence, registration or degree that the resume does not show limits the match to 55.
 - A job from Adzuna has only the start of its description, so its match is rough and at most 75, and no application can be prepared until you paste in the full text.

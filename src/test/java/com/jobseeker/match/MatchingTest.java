@@ -84,6 +84,47 @@ class MatchingTest {
     }
 
     @Test
+    void textAboutTheEmployerIsNotARequirement() {
+        String job = "MongoDB is a data platform on AWS, Azure and Google Cloud that uses machine learning.\nRequirements:\n- 5+ years with Java\n- Kafka\n- Docker\n"
+                + "To apply\nFor 30+ years, MongoDB has served customers with AI agents.\nWe may use machine learning in our hiring process.";
+        JobAnalysis a = analyzer.byRules(job, "MongoDB");
+        assertThat(a.requirements()).extracting(r -> r.label()).containsExactly("Java", "Kafka", "Docker");
+        assertThat(a.minYears()).isEqualTo(5);
+        assertThat(analyzer.byRules("Requirements:\n- Java\n- Experience with MongoDB\n- Docker", "MongoDB").requirements()).extracting(r -> r.label()).contains("MongoDB");
+    }
+
+    @Test
+    void theLongestExperienceIsTheTotal() {
+        assertThat(analyzer.byRules("Requirements:\n- 2+ years with Kafka\n- 8+ years of software engineering").minYears()).isEqualTo(8);
+        assertThat(analyzer.byRules("Requirements:\n- 8 years of engineering\n- 12 years preferred").minYears()).isEqualTo(8);
+    }
+
+    @Test
+    void aListedSkillIsNeverCalledMissingAndASimilarOneCountsInPart() {
+        // The resume lists Terraform without showing its use, and knows AWS but not Azure.
+        Match m = scorer.match("Senior Backend Engineer", analyzer.byRules("Requirements:\n- Java\n- Spring Boot\n- Kafka\n- Terraform\n- Azure\n- Docker"), TestSupport.profile());
+        assertThat(m.matching()).contains("Terraform").doesNotContain("Azure");
+        assertThat(m.missingMandatory()).containsExactly("Azure");
+        assertThat(m.penalty()).isZero();
+        assertThat(m.score()).isGreaterThan(75);
+    }
+
+    @Test
+    void aJobInOtherLanguagesStaysBelowTheRelevanceLine() {
+        Match m = scorer.match("Senior Backend Engineer", analyzer.byRules("Requirements:\n- Strong experience in Go for services\n- Kafka\n- PostgreSQL\n- Docker\n- Kubernetes\n- AWS"), TestSupport.profile());
+        assertThat(m.score()).isLessThanOrEqualTo(Scorer.OTHER_LANGUAGE_CAP);
+        assertThat(m.limit()).contains("Go");
+    }
+
+    @Test
+    void muchMoreExperienceThanTheResumeShowsCostsPoints() {
+        String skills = "\n- Java\n- Spring Boot\n- Kafka\n- Docker\n- AWS\n- PostgreSQL";
+        double fits = scorer.match("Backend Architect", analyzer.byRules("Requirements:\n- 10+ years of experience" + skills), TestSupport.profile()).score();
+        double far = scorer.match("Backend Architect", analyzer.byRules("Requirements:\n- 18+ years of experience" + skills), TestSupport.profile()).score();
+        assertThat(fits - far).isGreaterThan(20);
+    }
+
+    @Test
     void criterionWeightsAddUpTo100() {
         assertThat(java.util.Arrays.stream(SkillCategory.values()).mapToInt(c -> c.weight).sum()).isEqualTo(100);
     }
