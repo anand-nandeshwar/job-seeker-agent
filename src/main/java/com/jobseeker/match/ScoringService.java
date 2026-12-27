@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ScoringService {
     /** Goes up when the skills list changes, so that descriptions already on file are read again. */
-    private static final String RULES = "Rules, version 2";
+    private static final String RULES = "Rules, version 3";
     private static final String ANY_RULES = "Rules";
 
     private final AiClient ai;
@@ -44,7 +44,7 @@ public class ScoringService {
     private JobPosting score(JobPosting job, ResumeVersion resume, CandidateProfile profile) {
         if (!job.isDescriptionComplete() && !job.isExcerpt()) return job;
         boolean outdated = job.getAnalysisEngine() != null && job.getAnalysisEngine().startsWith(ANY_RULES) && !RULES.equals(job.getAnalysisEngine());
-        if (outdated || !job.getContentHash().equals(job.getAnalysisHash())) store(job, analyzer.byRules(job.getDescription()), RULES);
+        if (outdated || !job.getContentHash().equals(job.getAnalysisHash())) store(job, analyzer.byRules(job.getDescription(), job.getCompany().getName()), RULES);
         if (general() && RULES.equals(job.getAnalysisEngine())) {
             // The fixed skill list knows only software, so a score from it would mean nothing here.
             job.setScoreJson(null);

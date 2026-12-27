@@ -29,6 +29,14 @@ public class JobAnalyzer {
     private static final Pattern OTHER_HEAD = Pattern.compile("about us|about the (?:company|team)|who we are|company description|benefit|perk|we offer|equal opportunit|privacy|diversity|why join|compensation|additional information|life at", Pattern.CASE_INSENSITIVE);
     private static final Pattern ALTERNATIVES = Pattern.compile("\\bor\\b|one of|any of|such as|\\blike\\b|e\\.g|similar|equivalent|\\w ?/ ?\\w", Pattern.CASE_INSENSITIVE);
 
+    /** Text about the employer, the law or the hiring process. Skills named there are not asked for. */
+    private static final Pattern BOILERPLATE = Pattern.compile("equal[- ](?:opportunit|employment)|affirmative action|accommodation|disabilit|protected (?:class|characteristic|veteran)|regardless of|without regard"
+            + "|employment decision|recruitment (?:and|process)|hiring process|interview process|applicants? (?:&|and|for|who|with|must)|privacy (?:policy|notice|statement)|personal (?:data|information)|background check"
+            + "|wellbeing|well-being|parental leave|health insurance|fortune \\d+|\\d,\\d{3}\\+? customers|founded in|headquarter|our mission|trusted by", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BULLET = Pattern.compile("^[-•*·–]\\s*");
+    /** More than this is the age of a company, not experience a job asks for. */
+    private static final int MOST_YEARS = 20;
+
     private enum Part { INTRO, REQUIRED, PREFERRED, DUTIES, OTHER }
 
     public record Draft(List<DraftRequirement> requirements, Optional<Integer> minYears, Optional<Integer> maxYears,
@@ -80,6 +88,14 @@ public class JobAnalyzer {
     }
 
     public JobAnalysis byRules(String description) {
+        return byRules(description, null);
+    }
+
+    /** @param company the employer, whose text about itself is not a requirement; or null */
+    public JobAnalysis byRules(String description, String company) {
+        Pattern employer = company == null || company.isBlank() ? null
+                : Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(company.strip().split("[\\s,]+")[0]) + "(?![\\p{L}\\p{N}])", Pattern.CASE_INSENSITIVE);
+        List<String> asked = new ArrayList<>();
         List<Requirement> required = new ArrayList<>();
         List<Requirement> duties = new ArrayList<>();
         List<Requirement> intro = new ArrayList<>();
@@ -91,7 +107,13 @@ public class JobAnalyzer {
                 part = heading;
                 continue;
             }
-            if (part == Part.OTHER) continue;
+            if (part == Part.OTHER || BOILERPLATE.matcher(line).find()) continue;
+            // An employer describes itself in whole sentences and what it asks for mostly in lists.
+            if (employer != null && !BULLET.matcher(line).find() && employer.matcher(line).find()) {
+                intro.addAll(requirements(line, false));
+                continue;
+            }
+            asked.add(line);
             boolean preferred = part == Part.PREFERRED || PREFERRED.matcher(line).find();
             List<Requirement> found = requirements(line, !preferred);
             switch (part) {
@@ -111,17 +133,26 @@ public class JobAnalyzer {
 
         Integer min = null;
         Integer max = null;
-        Matcher range = YEARS_RANGE.matcher(description);
-        Matcher single = YEARS_MIN.matcher(description);
-        if (range.find()) {
-            min = Integer.valueOf(range.group(1));
-            max = Integer.valueOf(range.group(2));
-        } else if (single.find()) {
-            min = Integer.valueOf(single.group(1));
-        }
-        if (min != null && (min > 25 || max != null && max < min)) {
-            min = null;
-            max = null;
+        // A posting may also give years for a single skill. The longest is the total it asks for.
+        for (String line : asked) {
+            if (PREFERRED.matcher(line).find()) continue;
+            Matcher range = YEARS_RANGE.matcher(line);
+            while (range.find()) {
+                int from = Integer.parseInt(range.group(1));
+                int to = Integer.parseInt(range.group(2));
+                if (from <= to && to <= MOST_YEARS + 5 && (min == null || from > min)) {
+                    min = from;
+                    max = to;
+                }
+            }
+            Matcher single = YEARS_MIN.matcher(YEARS_RANGE.matcher(line).replaceAll(" "));
+            while (single.find()) {
+                int from = Integer.parseInt(single.group(1));
+                if (from <= MOST_YEARS && (min == null || from > min)) {
+                    min = from;
+                    max = null;
+                }
+            }
         }
         return new JobAnalysis(merge(all), min, max, dutyLines, List.of(), List.of(), WorkNature.UNCLEAR, List.of(), null);
     }
